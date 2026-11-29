@@ -8,10 +8,12 @@
 \usepackage{/home/aglaia/Documents/latex-setup/packages/frameboxes} 
 \usepackage{/home/aglaia/Documents/latex-setup/packages/title}
 
+\usetikzlibrary{arrows.meta, positioning}
+
 \usepackage{csquotes}
 \MakeOuterQuote{"}
 
-\usepackage{booktabs, array, tabularx}
+\usepackage{booktabs, array, tabularx, ragged2e}
 \usepackage[table]{xcolor}
 
 \NewDocumentCommand{\set}{m o}{%
@@ -98,6 +100,17 @@
 \chapter{Computational Complexity (Cheat Sheet)}
 
 \section{P and NP}
+
+\begin{defframe}{The class P}{}
+A language L is in P if and only if there exists a deterministic Turing machine $M$, such that
+\begin{itemize}
+    \item $M$ runs in polynomial time on all inputs
+    \item for all $x \in L$, $M$ outputs $1$
+    \item for all $x \not \in L$, $M$ outputs $0$
+\end{itemize}
+\end{defframe}
+
+
 \begin{defframe}{The class NP}{}
 There are two ways to define the complexity class NP:
 \begin{enumerate}
@@ -149,9 +162,9 @@ $$x \in A \iff f(x) \in B$$
 
 The core reductions covered in the course are:
 \begin{itemize}
-\item \textbf{Logic to logic:} $\text{SAT} \le_p \text{NAE-SAT}$
+\item \textbf{logic to logic:} $\text{SAT} \le_p \text{NAE-SAT}$
     \begin{itemize}
-        \item \textit{Reduction by symmetry breaking:} pick a fresh variable $s$ and append it to every clause: $(\ell_1 \lor \dots \lor \ell_r) \mapsto (\ell_1, \dots, \ell_r, s)$.
+    \item \textit{(symmetry breaking):} pick a fresh variable $s$ and append it to every clause: $(\ell_1 \lor \dots \lor \ell_r) \mapsto (\ell_1, \dots, \ell_r, s)$.
         \begin{itemize}
             \item NAE has flip symmetry: if $\beta$ satisfies, flipping all values $\beta'$ also satisfies.
             \item the shared $s$ acts as a reference anchor: without loss of generality, take the solution where $s = \text{false}$.
@@ -244,7 +257,7 @@ A log-space reduction from $A$ to $B$ is a deterministic algorithm that computes
     \vspace{-1em}
     \begin{enumerate}
         \item define $f(\text{instance of } A) = \text{instance of } B$, computed deterministically.
-        \item state the variables needed to compute the map and their bit sizes, showing the sum is $O(\log|x|)$. (Do not count the space used to write the output, only the work tape).
+        \item state the variables needed to compute the map and their bit sizes, showing the sum is $O(\log|x|)$ (do not count the space used to write the output, only the work tape)
         \item correctness ($\implies$): prove that if $x$ is a YES-instance of $A$, then $f(x)$ is a YES-instance of $B$
     \item crrectness ($\impliedby$): prove that if $f(x)$ is a YES-instance of $B$, then $x$ is a YES-instance of $A$ (or prove the contrapositive for NO-instances)
     \end{enumerate}
@@ -463,9 +476,10 @@ A key concept at the exponential level is how data representation affects comple
 Padding is a proof technique demonstrating that a collapse at a lower complexity class triggers a collapse at a higher exponential class. The core mechanism involves artificially inflating the size of an input string to shift the problem into a lower complexity class relative to its new size.
 
 \begin{cframe}{ColorLemma}{The Padding Mechanism}
+    \vspace{-1em}
     \begin{enumerate}
         \item  Consider a language $L \in \text{NEXP}$        \item Create a new ``padded'' language $L'$ by appending dummy symbols to each input $x$ until the new length is $N = 2^{|x|^k}$
-        \item  The original non-deterministic algorithm still takes $N$ steps to evaluate the unpadded prefix $x$. Because $N$ steps is polynomial relative to the massive new input size $N$, the padded language $L'$ is structurally in $\text{NP}$
+        \item  The original non-deterministic algorithm still takes $N$ steps to evaluate the unpadded prefix $x$. Because $N$ steps is polynomial relative to the massive new input size $N$, the padded language $L'$ is in $\text{NP}$
         \item If we assume $\text{P} = \text{NP}$, then $L'$ must be in $\text{P}$. To decide the original $x$, a deterministic machine simply writes out the pad (taking $2^{|x|^k}$ steps) and runs the $\text{P}$ algorithm on $L'$ (taking $2^{O(|x|^k)}$ steps). This proves $L \in \text{EXP}$
     \end{enumerate}
 \end{cframe}
@@ -562,7 +576,7 @@ A* is not unconditionally guaranteed to find an optimal path. Its optimality dep
     $$h(x) \le h^*(x) \quad \forall x \in V$$
     An admissible heuristic is always ``optimistic'' (it never overestimates the cost). $d_1(x,t)$, $d_2(x,t)$, and even $h(x)=0$ are all admissible heuristics.
 
-    \textcolor{gray}{(it can be optimistic but not pessimistic because if it is optimistic you might just end up taking more time, but if it is pessimistic you might miss the shortest path (a pessimistic heuristic overestimates the cost, which can cause the algorithm to falsely assume the optimal path is too expensive and settle for a suboptimal route))}
+    \textcolor{gray}{(it can be optimistic but not pessimistic, because if it is optimistic you might just end up taking more time, but if it is pessimistic you might miss the shortest path (a pessimistic heuristic overestimates the cost, which can cause the algorithm to falsely assume the optimal path is too expensive and settle for a suboptimal route))}
 \end{defframe}
 
 \begin{thmframe}{Optimality}{}
@@ -579,17 +593,76 @@ A* is not unconditionally guaranteed to find an optimal path. Its optimality dep
 
 \begin{defframe}{Monotonic (Consistent) Heuristic}{}
     A heuristic $h(x)$ is \textbf{monotonic} if it satisfies the triangle inequality for all edges $(x,y) \in A$, and the goal heuristic is zero:
-    $$h(x) \le w_{xy} + h(y) \quad \text{and} \quad h(t) = 0$$
-    
+    $$h(x) \le c_{xy} + h(y) \quad \text{and} \quad h(t) = 0$$
+
+    \textcolor{gray}{rarranging gives $h(x) - h(y) \le c_{xy}$: moving from $x$ to $y$ can't reduce the estimated remaining distance by \emph{more} than the actual step cost $w_{xy}$; (aking a step never makes the goal look artificially closer than the effort spent)}
+
     \begin{itemize}
         \item monotonic heuristics ensure that the $f$-values along any path are non-decreasing ($f(x) \le f(y)$)
         \item it is impossible to decrease $f(x)$ by extending a path
         \item this guarantees no re-expansions of nodes are ever necessary, making it comparable to Dijkstra (on non-negative weights)
-
-\begin{gframe}{\textbf{N.B.}: monotonicity implies admissibility!}
-\end{gframe}
-
     \end{itemize}
+
+    \begin{gframe}{\textbf{N.B.}: monotonicity implies admissibility!}
+    \end{gframe}
+
+    \vspace{0.6em}
+    % --- Figure 1: Triangle Inequality across 3 nodes ---
+    \begin{center}
+    \begin{tikzpicture}[
+        >=Stealth,
+        node distance=2.6cm,
+        state/.style={circle, draw, thick, minimum size=7.5mm, inner sep=1pt},
+        edge/.style={->, thick},
+        heur/.style={->, dashed, thick, black!65}
+    ]
+        \node[state] (x) {$x$};
+        \node[state, right=of x] (y) {$y$};
+        \node[state, double, right=2.8cm of y] (t) {$t$};
+
+        \draw[edge] (x) -- node[above, font=\small] {$c_{xy}$} (y);
+
+        \draw[heur] (y) -- node[above, font=\small] {$h(y)$} (t);
+        \draw[heur] (x) to[bend right=28] node[below, font=\small] {$h(x) \le c_{xy} + h(y)$} (t);
+    \end{tikzpicture}
+    \end{center}
+
+    \begin{center}
+    \begin{tikzpicture}[
+        >=Stealth,
+        state/.style={circle, draw, thick, minimum size=6.5mm, inner sep=1pt},
+        edge/.style={->, thick},
+        heur/.style={->, dashed, black!65}
+    ]
+        \begin{scope}[xshift=0cm]
+        \node[font=\small\bfseries] at (1.8, 1) {monotonic};
+            \node[state] (x1) at (0, 0) {$x$};
+            \node[state] (y1) at (1.8, 0) {$y$};
+            \node[state, double] (t1) at (3.6, 0) {$t$};
+
+            \draw[edge] (x1) -- node[above, font=\footnotesize] {$w=3$} (y1);
+            \draw[heur] (y1) -- node[above, font=\footnotesize] {$h=3$} (t1);
+            \draw[heur] (x1) to[bend right=30] node[below, font=\footnotesize] {$h=5 \le 3+3$} (t1);
+
+            \node[font=\footnotesize, align=center] at (1.8, -1.6) {$f(x) = g(x)+5 \;\le\; f(y) = g(x)+6$};
+        \end{scope}
+
+        \draw[black!25] (4.7, -1.5) -- (4.7, 1.6);
+
+        \begin{scope}[xshift=5.6cm]
+            \node[font=\small\bfseries] at (1.8, 1) {non-monotonic};
+            \node[state] (x2) at (0, 0) {$x$};
+            \node[state] (y2) at (1.8, 0) {$y$};
+            \node[state, double] (t2) at (3.6, 0) {$t$};
+
+            \draw[edge] (x2) -- node[above, font=\footnotesize] {$w=2$} (y2);
+            \draw[heur] (y2) -- node[above, font=\footnotesize] {$h=2$} (t2);
+            \draw[heur] (x2) to[bend right=30] node[below, font=\footnotesize] {$h=6 \not\le 2+2$} (t2);
+
+            \node[font=\footnotesize, align=center] at (2, -1.6) {$f(x) = g(x)+6 \;>\; f(y) = g(x)+4$};
+        \end{scope}
+    \end{tikzpicture}
+    \end{center}
 \end{defframe}
 
 \section{Complexity and Variants}
@@ -726,7 +799,7 @@ A graph $G$ is called a subdivision of a graph $G'$ if it is obtained by subdivi
 
 \end{defframe}
 
-\begin{thmframe}{[Kuratowski, 1930]}{}
+\begin{thmframe}{Kuratowski, 1930}{}
 A graph is planar if and only if it does not contain a subdivision of $K_5$ or $K_{3,3}$.
 \end{thmframe}
 
@@ -772,7 +845,7 @@ A graph $H$ is a minor of $G$ if $H$ is obtained from $G$ by deleting and contra
 \end{center}
 \end{defframe}
 
-\begin{thmframe}{[Wagner]}{}
+\begin{thmframe}{Wagner}{}
 A graph is planar if and only if it has no minor isomorphic to $K_5$ or $K_{3,3}$.
 \end{thmframe}
 
@@ -1252,15 +1325,22 @@ Chernoff bounds overestimate the true error probability significantly, but they 
 Non-constructive proof technique used to prove the \textbf{existence of a specific solution or structure}. It can be done:
 \begin{itemize}
     \item \textbf{via expectation:} if you can show that the expected value of a random variable is $E[X] = \mu$, then there mathematically must exist at least one specific outcome in the sample space that achieves $\ge \mu$ (and analogously, one that achieves $\le \mu$)
-    \item \textbf{via probability:} if you can prove that the probability of randomly generating a valid configuration is greater than zero ($Pr[\mathcal{E}] > 0$), then that configuration definitively exists
+    \item \textbf{via probability:} if you can prove that the probability of randomly generating a valid configuration is greater than zero ($Pr[\mathcal{E}] > 0$), then that configuration definitively exists (we can say that the configuration exists because $Pr[E] > 0 \to E \neq \emptyset$))
 \end{itemize}
 \end{cframe}
 
-\begin{cframe}{ColorLemma}{Converting Las Vegas to Monte Carlo}
+\begin{cframe}{ColorLemma}{Monte Carlo $\leftrightarrow$ Las Vegas Conversion}
     A Las Vegas algorithm (always correct, expected runtime $E[T]$) can be turned into a Monte Carlo algorithm (bounded runtime) by imposing a step budget $M$:
     \begin{itemize}
         \item abort if the algorithm has not terminated after $M$ steps and output a default fallback value
         \item by Markov's inequality, the failure probability is bounded by $Pr[T \ge M] \le \frac{E[T]}{M}$
+    \end{itemize}
+
+    A Monte Carlo algorithm (fast, but not necessarily correct) can be turned into a Las Vegas algorithm by wrapping it in a "verification loop"; we assume we have an oracle that can verify whether a solution is correct, and:
+    \begin{itemize}
+        \item we run the Monte Carlo algorithm, which returns a $y$
+        \item we use the verifier to verify $y$
+        \item if it passes, we return $y$; else, we repeat
     \end{itemize}
 \end{cframe}
 
@@ -1973,59 +2053,178 @@ If the primal drops its $x \ge 0$ rule (i.e. variables can be negative), the dua
 This is \textbf{asymmetric} duality, and strong duality still holds:
 $$ \max \ \{c^T x : Ax \le b\} = \min \ \{b^T y : A^T y = c, y \ge 0\} $$
 
-\begin{cframe}{ColorLemma}{LP Duality Conversion}{}
-When converting a general Linear Program with mixed constraints and variable bounds to its dual, we use the rules below:
+\subsubsection{Duality Conversion}
+\noindent given a primal problem:
 
-\vspace{3mm}
+\noindent\fcolorbox{gray!35}{gray!6}{%
+\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
+\[
+\begin{aligned}
+\max \quad & \colorbox{blue!10}{$c_1$} x_1 + \colorbox{orange!12}{$c_2$} x_2 + \colorbox{teal!10}{$c_3$} x_3 \\[4pt]
+\text{s.t.} \quad 
+& \colorbox{blue!10}{$a_{11}$} x_1 + \colorbox{orange!12}{$a_{12}$} x_2 + \colorbox{teal!10}{$a_{13}$} x_3 \le b_1 \qquad {\color{gray}\leftarrow y_1} \\
+& \colorbox{blue!10}{$a_{21}$} x_1 + \colorbox{orange!12}{$a_{22}$} x_2 + \colorbox{teal!10}{$a_{23}$} x_3 \ge b_2 \qquad {\color{gray}\leftarrow y_2} \\
+& \colorbox{blue!10}{$a_{31}$} x_1 + \colorbox{orange!12}{$a_{32}$} x_2 + \colorbox{teal!10}{$a_{33}$} x_3 = b_3 \qquad {\color{gray}\leftarrow y_3} \\[4pt]
+& x_1 \ge 0, \quad x_2 \le 0, \quad x_3 \text{ free}
+\end{aligned}
+\]
+}}
+
+\begin{enumerate}
+    \item \textbf{flip the objective:} switch $\max \leftrightarrow \min$, and use the primal right-hand sides ($b_1, b_2, b_3$) as the new objective coefficients:
+
+    \smallskip
+    \noindent\fcolorbox{gray!25}{gray!4}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
+    \[
+    \begin{aligned}
+    \min \quad & b_1 y_1 + b_2 y_2 + b_3 y_3 \\
+    \text{s.t.} \quad & {\color{gray}\dots}
+    \end{aligned}
+    \]
+    }}
+
+    \item \textbf{one constraint per primal variable:} create a new dual constraint for each primal variable ($x_1, x_2, x_3$), and put that variable's objective coefficient ($c_1, c_2, c_3$) on the right-hand side:
+
+    \smallskip
+    \noindent\fcolorbox{gray!25}{gray!4}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
+    \[
+    \begin{aligned}
+    \min \quad & b_1 y_1 + b_2 y_2 + b_3 y_3 \\[3pt]
+    \text{s.t.} \quad 
+    & {\color{gray}[\;\cdots\;]} \;\; {\color{gray}?} \;\; \colorbox{blue!10}{$c_1$} \\
+    & {\color{gray}[\;\cdots\;]} \;\; {\color{gray}?} \;\; \colorbox{orange!12}{$c_2$} \\
+    & {\color{gray}[\;\cdots\;]} \;\; {\color{gray}?} \;\; \colorbox{teal!10}{$c_3$}
+    \end{aligned}
+    \]
+    }}
+
+    \item \textbf{dual constraint signs via SOB (check primal variables):} look at the sign of each primal variable ($x_j$) and follow \textbf{SOB} (\textbf{s}ensible, \textbf{o}dd, \textbf{b}izarre, table below) to pick $\ge$, $=$, or $\le$ for its dual constraint:
+    \begin{itemize}
+        \item $x_1 \ge 0$ (sensible for $\max$) $\implies \ge c_1$
+        \item $x_2 \le 0$ (bizarre for $\max$) $\implies \le c_2$
+        \item $x_3 \text{ free}$ (odd) $\implies = c_3$
+    \end{itemize}
+
+    \smallskip
+    \noindent\fcolorbox{gray!25}{gray!4}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
+    \[
+    \begin{aligned}
+    \min \quad & b_1 y_1 + b_2 y_2 + b_3 y_3 \\[3pt]
+    \text{s.t.} \quad 
+    & {\color{gray}[\;\cdots\;]} \ge \colorbox{blue!10}{$c_1$} \\
+    & {\color{gray}[\;\cdots\;]} \le \colorbox{orange!12}{$c_2$} \\
+    & {\color{gray}[\;\cdots\;]} = \colorbox{teal!10}{$c_3$}
+    \end{aligned}
+    \]
+    }}
+
+    \item \textbf{read coefficients vertically:} label the primal rows with {\color{gray}$y_1, y_2, y_3$}, then look at the primal variable columns and read them \textbf{vertically} (top to bottom) to fill in the left-hand side of each dual constraint:
+
+    \smallskip
+    \noindent\fcolorbox{gray!25}{gray!4}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
+    \[
+    \begin{aligned}
+& \colorbox{blue!10}{$a_{11}$} x_1 + \colorbox{orange!12}{$a_{12}$} x_2 + \colorbox{teal!10}{$a_{13}$} x_3 \le b_1 \qquad {\color{gray}\leftarrow y_1} \\
+& \colorbox{blue!10}{$a_{21}$} x_1 + \colorbox{orange!12}{$a_{22}$} x_2 + \colorbox{teal!10}{$a_{23}$} x_3 \ge b_2 \qquad {\color{gray}\leftarrow y_2} \\
+& \colorbox{blue!10}{$a_{31}$} x_1 + \colorbox{orange!12}{$a_{32}$} x_2 + \colorbox{teal!10}{$a_{33}$} x_3 = b_3 \qquad {\color{gray}\leftarrow y_3} \\[20pt]
+    \min \quad & b_1 y_1 + b_2 y_2 + b_3 y_3 \\[3pt]
+    \text{s.t.} \quad 
+    & \colorbox{blue!10}{$a_{11}$} y_1 + \colorbox{blue!10}{$a_{21}$} y_2 + \colorbox{blue!10}{$a_{31}$} y_3 \ge \colorbox{blue!10}{$c_1$} \\
+    & \colorbox{orange!12}{$a_{12}$} y_1 + \colorbox{orange!12}{$a_{22}$} y_2 + \colorbox{orange!12}{$a_{32}$} y_3 \le \colorbox{orange!12}{$c_2$} \\
+    & \colorbox{teal!10}{$a_{13}$} y_1 + \colorbox{teal!10}{$a_{23}$} y_2 + \colorbox{teal!10}{$a_{33}$} y_3 = \colorbox{teal!10}{$c_3$} \\[3pt]
+    & {\color{gray}y_1\,?, \quad y_2\,?, \quad y_3\,?}
+    \end{aligned}
+    \]
+    }}
+\subitem (if a coefficient for a $x_{i}$ is missing (is $0$), remember to "shift" the columns !!)
+
+    \item \textbf{dual variable signs via SOB (check primal constraints):} look at the $\le, \ge, =$ signs of the primal constraints and follow \textbf{SOB} again to see whether each $y_i$ is $\ge 0$, $\le 0$, or unconstrained (free):
+    \begin{itemize}
+        \item row 1 ($\le b_1$, sensible for $\max$) $\implies y_1 \ge 0$
+        \item row 2 ($\ge b_2$, bizarre for $\max$) $\implies y_2 \le 0$
+        \item row 3 ($= b_3$, odd) $\implies y_3 \text{ free (unrestricted)}$
+    \end{itemize}
+\end{enumerate}
+
+\noindent our finished \textbf{Dual Problem} is:
+
+\noindent\fcolorbox{blue!35}{blue!5}{%
+\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
+\[
+\begin{aligned}
+\min \quad & b_1 y_1 + b_2 y_2 + b_3 y_3 \\[4pt]
+\text{s.t.} \quad 
+& \colorbox{blue!10}{$a_{11}$} y_1 + \colorbox{blue!10}{$a_{21}$} y_2 + \colorbox{blue!10}{$a_{31}$} y_3 \ge \colorbox{blue!10}{$c_1$} \qquad {\color{gray}\leftarrow x_1 \ge 0} \\
+& \colorbox{orange!12}{$a_{12}$} y_1 + \colorbox{orange!12}{$a_{22}$} y_2 + \colorbox{orange!12}{$a_{32}$} y_3 \le \colorbox{orange!12}{$c_2$} \qquad {\color{gray}\leftarrow x_2 \le 0} \\
+& \colorbox{teal!10}{$a_{13}$} y_1 + \colorbox{teal!10}{$a_{23}$} y_2 + \colorbox{teal!10}{$a_{33}$} y_3 = \colorbox{teal!10}{$c_3$} \qquad {\color{gray}\leftarrow x_3 \text{ free}} \\[4pt]
+& y_1 \ge 0, \quad y_2 \le 0, \quad y_3 \text{ free}
+\end{aligned}
+\]
+}}
+
+The SOB table is:
+
 \noindent
-\begin{minipage}[t]{0.47\textwidth}
-    \centering
-    \textbf{primal problem (maximize)}\\[1mm]
-    $\max c^T x$
-    \begin{align*}
-        \text{s.t. } \quad 
-        (a_{i,1}, \dots, a_{i,n})x &\le b_i, \quad i \in I_- \\
-        (a_{i,1}, \dots, a_{i,n})x &\ge b_i, \quad i \in I_+ \\
-        (a_{i,1}, \dots, a_{i,n})x &= b_i, \quad i \in I_0 \\[2mm]
-        x_j &\le 0, \quad j \in J_- \\
-        x_j &\ge 0, \quad j \in J_+ \\
-        x_j &\text{ unrestricted}, \quad j \in J_*
-    \end{align*}
+\begin{minipage}[t]{0.485\linewidth}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{@{} l X @{$\;\longrightarrow\;$} X @{}}
+\toprule
+\multicolumn{3}{>{\columncolor{blue!10}}c}{\textbf{Max Primal $\longrightarrow$ Min Dual}} \\
+\midrule
+\textbf{SOB} & \textbf{Primal} & \textbf{Dual} \\
+\midrule
+\rowcolor{green!8}
+\textbf{S} & Constr. $\le$  & Var. $\ge 0$ \\
+\textbf{O} & Constr. $=$    & Var. free \\
+\rowcolor{red!6}
+\textbf{B} & Constr. $\ge$  & Var. $\le 0$ \\
+\addlinespace[4pt]
+\rowcolor{green!8}
+\textbf{S} & Var. $\ge 0$   & Constr. $\ge$ \\
+\textbf{O} & Var. free      & Constr. $=$ \\
+\rowcolor{red!6}
+\textbf{B} & Var. $\le 0$   & Constr. $\le$ \\
+\bottomrule
+\end{tabularx}
 \end{minipage}%
 \hfill
-\vrule width 0.5pt
-\hfill
-\begin{minipage}[t]{0.47\textwidth}
-    \centering
-    \textbf{dual problem (minimize)}\\[1mm]
-    $\min b^T y$
-    \begin{align*}
-        \text{s.t. } \quad 
-        y_i &\ge 0, \quad i \in I_- \\
-        y_i &\le 0, \quad i \in I_+ \\
-        y_i &\text{ unrestricted}, \quad i \in I_0 \\[2mm]
-        (a_{1,j}, \dots, a_{m,j})^T y &\le c_j, \quad j \in J_- \\
-        (a_{1,j}, \dots, a_{m,j})^T y &\ge c_j, \quad j \in J_+ \\
-        (a_{1,j}, \dots, a_{m,j})^T y &= c_j, \quad j \in J_*
-    \end{align*}
+\begin{minipage}[t]{0.485\linewidth}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{@{} l X @{$\;\longrightarrow\;$} X @{}}
+\toprule
+\multicolumn{3}{>{\columncolor{orange!12}}c}{\textbf{Min Primal $\longrightarrow$ Max Dual}} \\
+\midrule
+\textbf{SOB} & \textbf{Primal} & \textbf{Dual} \\
+\midrule
+\rowcolor{green!8}
+\textbf{S} & Constr. $\ge$  & Var. $\ge 0$ \\
+\textbf{O} & Constr. $=$    & Var. free \\
+\rowcolor{red!6}
+\textbf{B} & Constr. $\le$  & Var. $\le 0$ \\
+\addlinespace[4pt]
+\rowcolor{green!8}
+\textbf{S} & Var. $\ge 0$   & Constr. $\le$ \\
+\textbf{O} & Var. free      & Constr. $=$ \\
+\rowcolor{red!6}
+\textbf{B} & Var. $\le 0$   & Constr. $\ge$ \\
+\bottomrule
+\end{tabularx}
 \end{minipage}
 
-\vspace{4mm}
-\begin{itemize}
-    \item a tight constraint ($=$) in one domain creates an unrestricted variable in the other
-    \item a standard inequality ($\le$ in max / $\ge$ in min with $\ge 0$ variables) maps to a non-negative dual counter-part
+\vspace{8pt}
+
+\textbf{why are they "sensible":}
+\begin{itemize}\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+    \item \textbf{maximization ($\le$ = ceilings):} without upper caps ($\le$), profit could scale infinitely (it would make no sense)
+    \item \textbf{minimization ($\ge$ = minimum quotas):} when minimizing cost or waste, doing nothing ($x = 0$, $\text{cost} = 0$) is trivially optimal unless we add lower-bound requirements (customer demand, nutrition, safety thresholds) 
+    \item \textbf{variables ($x_j \ge 0$ = physical quantities):} decision quantities (units produced, hours worked, shipments) can't be negative
 \end{itemize}
-\end{cframe}
-
-\begin{gframe}{}
-   Often, we encounter minimization problems instead of maximization ones. The principle of duality also applies to these.
-
-In general, we have that:
-\begin{itemize}
-    \item the primal bound tells us what solution quality can guaranteedly be achieved (certificate)
-    \item the dual bound gives us guaranteed limitations for optimality (feasibility will not be possible after violating this limit)
-\end{itemize} 
-\end{gframe}
 
 To calculate whether a pair of primal and dual solutions is optimal, we can use \textit{complementary slackness}.
 
@@ -2058,7 +2257,109 @@ Essentially, for any pair of primal/dual variables and constraints, at least one
 \end{itemize}
 \end{thmframe}
 
+\subsubsection{How to Test Optimality with Complementary Slackness}
+\noindent given a primal LP, its dual LP, and a \textbf{candidate primal solution} $x^* = (x_1^*, \dots, x_n^*)$:
+
+\begin{enumerate}
+    \item \textbf{check primal feasibility \& spot the slack:} plug $x^*$ into every primal constraint and sign restriction.
+    \begin{itemize}
+        \item if \emph{any} primal constraint or sign restriction is violated, $x^*$ is not even feasible (so it cannot be optimal)
+        \item otherwise, label each primal constraint as either \textbf{tight} (holds with $=$, zero slack) or \textbf{loose} (strict inequality $<$, nonzero slack).
+    \end{itemize}
+
+    \item \textbf{write the dual LP}
+
+    \item \textbf{apply complementary slackness (get a system of equations):} use $x^*$ to force dual variables to $0$ and turn dual inequalities into equalities:
+
+\smallskip
+    \noindent\fcolorbox{gray!35}{gray!6}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
+    \renewcommand{\arraystretch}{1.35}
+    \begin{tabularx}{\linewidth}{@{} l X @{}}
+    \textbf{primal constr. $\rightarrow$ dual var.} & if primal constraint $i$ is \textbf{loose} ($<$ or $>$) $\implies \colorbox{orange!12}{$y_i^* = 0$}$ \\
+    \textbf{primal var. $\rightarrow$ dual constr.} & if $x_j^* \neq 0$ (e.g., $x_j^* > 0$) $\implies$ dual constraint $j$ holds with $\colorbox{blue!10}{$=$}$
+    \end{tabularx}
+    }}
+
+    \item \textbf{solve for $y^*$ and check dual feasibility:} solve the linear equations for $y^* = (y_1^*, \dots, y_m^*)$, then verify that $y^*$ satisfies:
+    \begin{itemize}
+        \item all \textbf{remaining dual constraints} (the ones where $x_j^* = 0$), \emph{and}
+        \item all \textbf{dual sign restrictions} ($y_i^* \ge 0$, $y_i^* \le 0$, or free).
+    \end{itemize}
+\end{enumerate}
+
+\noindent\fcolorbox{blue!35}{blue!5}{%
+\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
+\begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+    \item \textbf{valid $y^*$ found} (system has a solution and $y^*$ is dual-feasible) $\implies$ \textbf{$x^*$ is optimal} (and $y^*$ is dual-optimal, with $c^T x^* = b^T y^*$).
+    \item \textbf{no valid $y^*$} (system is inconsistent, or $y^*$ violates a dual constraint or sign restriction) $\implies$ \textbf{$x^*$ is NOT optimal}.
+\end{itemize}
+}}
+
+\vspace{8pt}
+
+\noindent\textbf{example:} test whether $x^* = (2, 1, 0)$ is optimal for:
+
+\noindent\fcolorbox{gray!25}{gray!4}{%
+\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
+\[
+\begin{aligned}
+\text{\textbf{primal:}} \quad \max \quad & 5x_1 + 4x_2 + 3x_3 \\
+\text{s.t.} \quad 
+& x_1 + x_2 + x_3 \le 4 \qquad {\color{gray}\leftarrow y_1} \\
+& 2x_1 + x_2 + 3x_3 \le 5 \qquad {\color{gray}\leftarrow y_2} \\
+& x_1, x_2, x_3 \ge 0
+\end{aligned}
+\qquad \Longleftrightarrow \qquad
+\begin{aligned}
+\text{\textbf{dual:}} \quad \min \quad & 4y_1 + 5y_2 \\
+\text{s.t.} \quad 
+& y_1 + 2y_2 \ge 5 \qquad {\color{gray}\leftarrow x_1} \\
+& y_1 + y_2 \ge 4 \qquad {\color{gray}\leftarrow x_2} \\
+& y_1 + 3y_2 \ge 3 \qquad {\color{gray}\leftarrow x_3} \\
+& y_1, y_2 \ge 0
+\end{aligned}
+\]
+}}
+
+\begin{itemize}\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+    \item \textbf{step 1 (primal check):} $x^* = (2,1,0) \ge 0$
+
+        constraint 1 gives $2 + 1 + 0 = 3 < 4$ (\textbf{loose}, slack $= 1$); constraint 2 gives $2(2) + 1 + 0 = 5 = 5$ (\textbf{tight}, slack $= 0$): feasible!
+    \item \textbf{step 2 (dual)}
+    \item \textbf{step 3 (CS equations):}
+    \begin{itemize}
+        \item constraint 1 is loose $\implies \colorbox{orange!12}{$y_1^* = 0$}$.
+        \item $x_1^* = 2 > 0$ and $x_2^* = 1 > 0$ $\implies$ dual constraints 1 and 2 become equalities:
+        \[
+        y_1^* + 2y_2^* = 5 \quad \text{and} \quad y_1^* + y_2^* = 4
+        \]
+    \end{itemize}
+    \item \textbf{step 4 (solve \& verify):} plugging $y_1^* = 0$ into the second equation gives $y_2^* = 4$, which fails the first equation ($0 + 2(4) = 8 \neq 5$)
+
+        no valid $y^*$ exists $\implies$ \textbf{$x^* = (2,1,0)$ is NOT optimal}
+\end{itemize}
+
 \subsubsection{Modeling the Maximum Flow Problem}
+\begin{gframe}{Flow}
+Given a directed graph $G = (V, E)$, we designate two nodes:
+\begin{itemize}
+    \item a \textit{source} $s$ (where flow originates), with no incoming edges: $N^-(s) = \emptyset$
+    \item a \textit{sink} $t$ (where flow is consumed), with no outgoing edges: $N^+(t) = \emptyset$
+\end{itemize}
+
+Each edge $e \in E$ has a non-negative \textit{capacity} $c_e \ge 0$, representing the maximum amount of flow it can handle. 
+
+A \textbf{flow} is an assignment of values $f_e$ to each edge $e \in E$ such that two laws hold:
+\begin{enumerate}
+    \item \textit{capacity constraint}: the flow on an edge cannot exceed its capacity
+    \item \textit{flow conservation}: for every node except the source and sink, the total flow entering the node must exactly equal the total flow leaving it (what goes in must come out)
+\end{enumerate}
+\end{gframe}
+
+The \textbf{Maximum Flow Problem} asks: what is the maximum amount of total flow we can push from the source $s$ to the sink $t$, while respecting all capacities and conservation rules?
+
+
 \noindent
 \begin{minipage}[t]{0.45\textwidth}
     \raggedright
@@ -2119,24 +2420,6 @@ Essentially, for any pair of primal/dual variables and constraints, at least one
         \end{itemize}
     \end{enumerate}
 \end{minipage}
-
-\begin{gframe}{Flow}
-Given a directed graph $G = (V, E)$, we designate two nodes:
-\begin{itemize}
-    \item a \textit{source} $s$ (where flow originates), with no incoming edges: $N^-(s) = \emptyset$
-    \item a \textit{sink} $t$ (where flow is consumed), with no outgoing edges: $N^+(t) = \emptyset$
-\end{itemize}
-
-Each edge $e \in E$ has a non-negative \textit{capacity} $c_e \ge 0$, representing the maximum amount of flow it can handle. 
-
-A \textbf{flow} is an assignment of values $f_e$ to each edge $e \in E$ such that two laws hold:
-\begin{enumerate}
-    \item \textit{capacity constraint}: the flow on an edge cannot exceed its capacity
-    \item \textit{flow conservation}: for every node except the source and sink, the total flow entering the node must exactly equal the total flow leaving it (what goes in must come out)
-\end{enumerate}
-\end{gframe}
-
-The \textbf{Maximum Flow Problem} asks: what is the maximum amount of total flow we can push from the source $s$ to the sink $t$, while respecting all capacities and conservation rules?
 
 \subsection{Algorithms and Complexity}
 
@@ -3086,179 +3369,499 @@ we can go by upper and lower bounds:
         \end{itemize}
 \end{itemize}
 
-\subsection{Dual Problem}
-For a MILP, we first take its \textbf{LP relaxation} (relax integer variables to continuous).
+\chapter{Parameterized Algorithms}
 
-\medskip
-\noindent given a primal problem:
 
-\noindent\fcolorbox{gray!35}{gray!6}{%
-\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
-\[
-\begin{aligned}
-\max \quad & \colorbox{blue!10}{$c_1$} x_1 + \colorbox{orange!12}{$c_2$} x_2 + \colorbox{teal!10}{$c_3$} x_3 \\[4pt]
-\text{s.t.} \quad 
-& \colorbox{blue!10}{$a_{11}$} x_1 + \colorbox{orange!12}{$a_{12}$} x_2 + \colorbox{teal!10}{$a_{13}$} x_3 \le b_1 \qquad {\color{gray}\leftarrow y_1} \\
-& \colorbox{blue!10}{$a_{21}$} x_1 + \colorbox{orange!12}{$a_{22}$} x_2 + \colorbox{teal!10}{$a_{23}$} x_3 \ge b_2 \qquad {\color{gray}\leftarrow y_2} \\
-& \colorbox{blue!10}{$a_{31}$} x_1 + \colorbox{orange!12}{$a_{32}$} x_2 + \colorbox{teal!10}{$a_{33}$} x_3 = b_3 \qquad {\color{gray}\leftarrow y_3} \\[4pt]
-& x_1 \ge 0, \quad x_2 \le 0, \quad x_3 \text{ free}
-\end{aligned}
-\]
-}}
+\section{Fixed-Parameter Tractability}
 
+Classical complexity theory partitions computational problems into P and NP-hard problems. But real-world applications often encounter big instances of NP-hard problems, so algorithm designers try to handle their intractability in different ways.
+
+Three main ways are:
+\begin{itemize}
+    \item heuristics: fast in practice, but with no guarantee of correctness
+    \item approximations: polynomial, give solutions guaranteed to be close to optimal (but some NP problems can't be approximated)
+    \item parameterized algorithms: exponential in $k$ but polynomial in $n$, exact
+\end{itemize}
+
+\textcolor{gray}{(rather than sacrificing exactness, parameterized algorithms exploit structural properties of the problem or input (a parameter $k$) to remain both exact and fast whenever $k$ is small)}
+
+\begin{gframe}{Example}
+Suppose we want to install camera systems at crossroads in a city network so that every street segment is monitored by at least one camera, subject to a small budget of $k$ cameras (e.g., $k \in \set{6, 7, 8}$). Modeling crossroads as vertices and streets as edges yields the canonical \textsc{Vertex Cover} problem:
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, scale=1.05,
+  v/.style={circle, draw=black, fill=white, inner sep=2.2pt, thick},
+  chosen/.style={circle, draw=black, fill=blue!75!black, inner sep=2.2pt, thick},
+  e/.style={draw=black!75, thick}
+]
+  % Left 4-cycle
+  \node[v] (a) at (0, 1.4) {};
+  \node[chosen] (b) at (0.8, 1.6) {};
+  \node[chosen] (c) at (0.2, 0.6) {};
+  \node[chosen] (hub) at (1.3, 0.2) {};
+  % Lower-left square
+  \node[chosen] (d) at (0.8, -0.4) {};
+  \node[v] (e) at (1.3, -1.0) {};
+  \node[v] (f) at (1.9, -0.5) {};
+  % Center bridge
+  \node[chosen] (g) at (2.8, 1.3) {};
+  \node[chosen] (h) at (3.1, 0.1) {};
+  % Right grid
+  \node[chosen] (i) at (4.7, 1.1) {};
+  \node[chosen] (j) at (4.7, 0.3) {};
+  \node[chosen] (k) at (4.7, -0.3) {};
+  \node[chosen] (l) at (4.7, -0.9) {};
+  \node[v] (m) at (6.3, 0.2) {};
+  \node[chosen] (n) at (6.6, -1.0) {};
+
+  \draw[e] (a)--(b)--(hub)--(c)--(a);
+  \draw[e] (hub)--(d)--(e)--(f)--(hub);
+  \draw[e] (hub)--(g)--(i);
+  \draw[e] (hub)--(h)--(f);
+  \draw[e] (h)--(k);
+  \draw[e] (i)--(j)--(k)--(l)--(n)--(m)--(i);
+  \draw[e] (j)--(m);
+\end{tikzpicture}
+\end{center}
+\end{gframe}
+
+\section{Vertex Cover}
+Let us consider the Vertex Cover Problem:
+\begin{itemize}
+    \item \textbf{instance:} an undirected graph $G = (V, E)$ and an integer $k \in \N$
+    \item \textbf{objective:} decide whether there exists a vertex subset $S \subseteq V$ with $|S| \le k$ such that every edge $uv \in E$ has at least one endpoint in $S$ (i.e., $\set{u, v} \cap S \neq \emptyset$)
+\end{itemize}
+
+This is NP-hard when $k$ is part of the input (it can grow alongside $n$). But we can make a tiny tweak: we take $k$ as a fixed constant in the problem itself, and define $k$-Vertex Cover
+
+\begin{defframe}{$k$-Vertex Cover}{}
+    \begin{itemize}
+    \item \textbf{instance:} an undirected graph $G = (V, E)$
+    \item \textbf{objective:} decide whether there exists a vertex subset $S \subseteq V$ with $|S| \le k$ such that every edge $uv \in E$ has at least one endpoint in $S$
+\end{itemize}
+\end{defframe}
+
+This small change makes a big difference: $k$-Vertex Cover is in P!
+
+There are different approaches we can take to solving this problem:
+
+\subsection{$k$-Vertex Cover: Naive Branching}
+This approach is the most naive:
+\begin{itemize}
+    \item test $k\neq 0$; if $k = 0$ and $G$ has at least an edge, output false for this branch (if no branches remain, true)
+    \item branch over all $n$ vertices $v$ to try to put them in the cover:
+    \subitem add $v$ to the solution, delete $v$ and all edges incident to $v$, and recurse with $k \leftarrow k - 1$
+\end{itemize}
+
+If at least one branch succeeds, there is a solution.
+
+The recursion tree has depth at most $k$ and each node has at most $n$ children, so the number of recursive calls is $n \cdot (n-1) \cdot (n-2) \cdot \dots \cdot (n-(k-1)) \in O(n^{k})$.
+
+
+\subsection{$k$-Vertex Cover: Bounded Search Tree}
+The naive approach branches $n$ ways because it ignores the edges: we can use the fact that every edge in $G$ must be covered. 
+
+We pick an arbitrary vertex $v$ that has at least one incident edge. Any valid vertex cover $S$ falls into one of these two cases:
+\begin{itemize}
+    \item left branch ($v \in S$): we put $v$ in the cover; all edges incident to $v$ are now covered, so we delete $v$ and the edges and recurse with $k \leftarrow k-1$
+    \item right branch ($v \not \in S$): $v$ is excluded, so every incident edge $vw$ must be covered by the other edge $w$; we put all the neighbours $N(v)$ into $S$, delete $v$ and all of $N(v)$ and recurse with $k \leftarrow k - |N(v)|$
+\end{itemize}
+
+$k$ decreases by at least $1$ in both branches (since we chose a $v$ that had at least one edge), so we have a binary tree with depth at most $k$.
+
+Such a tree has at most $\sum_{i=0}^{k} 2^{i} = 2^{k+1}-1$ nodes. Each node takes $O(n)$ to process (finding an edge, deleting vertices, updating adjacency lists), so the total running time is:
+$$\large (2^{k+1} -1 \cdot O(n)) \in O(2^{k} \cdot n) $$
+
+\begin{cframe}{ColorLemma}{Designing a Bounded Search Tree Algorithm}
+To prove that a parameterized problem belongs to $\mathbf{FPT}$ via bounded search trees:
 \begin{enumerate}
-    \item \textbf{flip the objective:} switch $\max \leftrightarrow \min$, and use the primal right-hand sides ($b_1, b_2, b_3$) as the new objective coefficients:
+  \item find a small object (an uncovered edge, a short path, or a small forbidden subgraph) that every valid solution must interact with
+  \item partition all valid solutions into $c$ cases, where $c$ is a constant or depends solely on $k$, ensuring that if a solution exists, at least one branch finds it
+  \item verify that every recursive call decreases the parameter $k$ by at least $1$
+  \item check that the chosen structure forces progress in every branch. \textcolor{gray}{(in vertex cover, we require $v$ to be incident to at least one edge; if we branched on an isolated vertex with $\deg(v) = 0$, then $|N(v)| = 0$, so the branch $v \notin S$ would recurse with the same $k$ and loop infinitely)}
+  \item \textbf{running time:} a search tree of depth at most $k$ and branching factor $c$ contains $\mathcal{O}(c^k)$ nodes; multiplying by the $\operatorname{poly}(n)$ work per node gives an overall running time of $\mathcal{O}(c^k \cdot \operatorname{poly}(n))$
+\end{enumerate}
+\end{cframe}
 
-    \smallskip
-    \noindent\fcolorbox{gray!25}{gray!4}{%
-    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
-    \[
-    \begin{aligned}
-    \min \quad & b_1 y_1 + b_2 y_2 + b_3 y_3 \\
-    \text{s.t.} \quad & {\color{gray}\dots}
-    \end{aligned}
-    \]
-    }}
+\section{Parameterized Complexity}
+Let us consider the two approaches to the $k$-Vertex Cover problem. One takes $O(2^{k} \cdot n)$, and the other $O(n^{k})$. Both of these are characterised by standard complexity as "polynomial", but they have drastically different practical complexities.
 
-    \item \textbf{one constraint per primal variable:} create a new dual constraint for each primal variable ($x_1, x_2, x_3$), and put that variable's objective coefficient ($c_1, c_2, c_3$) on the right-hand side:
+We use \textbf{parameterized complexity} to measure our problems.
 
-    \smallskip
-    \noindent\fcolorbox{gray!25}{gray!4}{%
-    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
-    \[
-    \begin{aligned}
-    \min \quad & b_1 y_1 + b_2 y_2 + b_3 y_3 \\[3pt]
-    \text{s.t.} \quad 
-    & {\color{gray}[\;\cdots\;]} \;\; {\color{gray}?} \;\; \colorbox{blue!10}{$c_1$} \\
-    & {\color{gray}[\;\cdots\;]} \;\; {\color{gray}?} \;\; \colorbox{orange!12}{$c_2$} \\
-    & {\color{gray}[\;\cdots\;]} \;\; {\color{gray}?} \;\; \colorbox{teal!10}{$c_3$}
-    \end{aligned}
-    \]
-    }}
+\begin{defframe}{Parameterized Problem}{}
+    A parameterized problem contains a \textbf{parameter} as part of the input; the parameter is a number, and it is expected to be small.
+\end{defframe}
 
-    \item \textbf{dual constraint signs via SOB (check primal variables):} look at the sign of each primal variable ($x_j$) and follow \textbf{SOB} (\textbf{s}ensible, \textbf{o}dd, \textbf{b}izarre, table below) to pick $\ge$, $=$, or $\le$ for its dual constraint:
+A \textbf{Fixed-Parameter Algorithm} (or \textbf{FPT}, Fixed-Parameter Tractable, Algorithm) for a parameterized problem is an algorithm that runs in time:
+$$ f(k) \cdot \text{poly}(n) $$
+where $f$ is an arbitrary computable function, and poly is a polynomial function independent of $k$.
+
+For example, the $O(n^{k})$ algorithm is not fixed-parameter, while the $O(2^{k} \cdot n)$ is.
+
+If a fixed-parameter algorithm exists for a parameterized problem $P$, then $P$ is in the \textbf{complexity class FPT}.
+
+\begin{gframe}{Examples}
+    \vspace{-0.5em}
     \begin{itemize}
-        \item $x_1 \ge 0$ (sensible for $\max$) $\implies \ge c_1$
-        \item $x_2 \le 0$ (bizarre for $\max$) $\implies \le c_2$
-        \item $x_3 \text{ free}$ (odd) $\implies = c_3$
+        \item $O(k^{k} \cdot n^{5}) \in $ FPT
+        \item $O(20k + 3n^{k}) \not \in $ FPT ($k$ is in the exponent of $n$)
+        \item $O(2^{2^{k}}+ n) \in $ FPT
+        \item $O(k^{n}) \not\in $ FPT (even for $k = 2$, this is exponential in $n$: $O(2^{n})$)
+        \item $O(5^{k^{n}} \cdot n^{\log k}) \not\in $ FPT ($n^{\log k}$: $k$ is in the exponent of $n$)
+        \item $O(2^{n}) \not\in $ FPT (there is no $k$, the runtime is just exponential in $n$)
     \end{itemize}
+\end{gframe}
 
-    \smallskip
-    \noindent\fcolorbox{gray!25}{gray!4}{%
-    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
-    \[
-    \begin{aligned}
-    \min \quad & b_1 y_1 + b_2 y_2 + b_3 y_3 \\[3pt]
-    \text{s.t.} \quad 
-    & {\color{gray}[\;\cdots\;]} \ge \colorbox{blue!10}{$c_1$} \\
-    & {\color{gray}[\;\cdots\;]} \le \colorbox{orange!12}{$c_2$} \\
-    & {\color{gray}[\;\cdots\;]} = \colorbox{teal!10}{$c_3$}
-    \end{aligned}
-    \]
-    }}
+\section{Parameterized Independent Set}
+Let us consider the problem:
 
-    \item \textbf{read coefficients vertically:} label the primal rows with {\color{gray}$y_1, y_2, y_3$}, then look at the primal variable columns and read them \textbf{vertically} (top to bottom) to fill in the left-hand side of each dual constraint:
-
-    \smallskip
-    \noindent\fcolorbox{gray!25}{gray!4}{%
-    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
-    \[
-    \begin{aligned}
-& \colorbox{blue!10}{$a_{11}$} x_1 + \colorbox{orange!12}{$a_{12}$} x_2 + \colorbox{teal!10}{$a_{13}$} x_3 \le b_1 \qquad {\color{gray}\leftarrow y_1} \\
-& \colorbox{blue!10}{$a_{21}$} x_1 + \colorbox{orange!12}{$a_{22}$} x_2 + \colorbox{teal!10}{$a_{23}$} x_3 \ge b_2 \qquad {\color{gray}\leftarrow y_2} \\
-& \colorbox{blue!10}{$a_{31}$} x_1 + \colorbox{orange!12}{$a_{32}$} x_2 + \colorbox{teal!10}{$a_{33}$} x_3 = b_3 \qquad {\color{gray}\leftarrow y_3} \\[20pt]
-    \min \quad & b_1 y_1 + b_2 y_2 + b_3 y_3 \\[3pt]
-    \text{s.t.} \quad 
-    & \colorbox{blue!10}{$a_{11}$} y_1 + \colorbox{blue!10}{$a_{21}$} y_2 + \colorbox{blue!10}{$a_{31}$} y_3 \ge \colorbox{blue!10}{$c_1$} \\
-    & \colorbox{orange!12}{$a_{12}$} y_1 + \colorbox{orange!12}{$a_{22}$} y_2 + \colorbox{orange!12}{$a_{32}$} y_3 \le \colorbox{orange!12}{$c_2$} \\
-    & \colorbox{teal!10}{$a_{13}$} y_1 + \colorbox{teal!10}{$a_{23}$} y_2 + \colorbox{teal!10}{$a_{33}$} y_3 = \colorbox{teal!10}{$c_3$} \\[3pt]
-    & {\color{gray}y_1\,?, \quad y_2\,?, \quad y_3\,?}
-    \end{aligned}
-    \]
-    }}
-\subitem (if a coefficient for a $x_{i}$ is missing (is $0$), remember to "shift" the columns !!)
-
-    \item \textbf{dual variable signs via SOB (check primal constraints):} look at the $\le, \ge, =$ signs of the primal constraints and follow \textbf{SOB} again to see whether each $y_i$ is $\ge 0$, $\le 0$, or unconstrained (free):
+\begin{defframe}{Parameterized Independent Set}{}
     \begin{itemize}
-        \item row 1 ($\le b_1$, sensible for $\max$) $\implies y_1 \ge 0$
-        \item row 2 ($\ge b_2$, bizarre for $\max$) $\implies y_2 \le 0$
-        \item row 3 ($= b_3$, odd) $\implies y_3 \text{ free (unrestricted)}$
+        \item \textbf{instance}: a graph $G$ and an integer $k$
+        \item \textbf{parameter}: $k$
+        \item \textbf{objective}: choose at least $k$ vertices in $G$ that are pairwise independent
     \end{itemize}
+\end{defframe}
+
+To design a bounded search tree for Parameterized Independent Set, we need to know which vertices to branch on.
+
+\begin{thmframe}{Optimality Rule for Independent Set}{}
+Let $G = (V, E)$ be a graph and $v \in V$ be an arbitrary vertex. If there exists an independent set $I \subseteq V$ that contains neither $v$ nor any neighbor of $v$, then $I \cup \set{v}$ is also an independent set of size $|I| + 1$.
+
+Consequently, if $G$ admits an independent set of size at least $k$, then there exists an independent set of size at least $k$ that contains either $v$ or at least one neighbor $u \in N(v)$.
+\end{thmframe}
+
+\textcolor{gray}{(an independent set cannot leave a vertex and its entire neighborhood untouched, because we could greedily insert $v$ for free;)}
+
+\begin{gframe}{Bounded Search Tree Fails}
+Applying the optimality rule around an arbitrary vertex $v$ gives the following branching strategy:
+\begin{enumerate}
+    \item pick an arbitrary vertex $v \in V$
+    \item branch into $\deg(v) + 1$ cases: either $v$ is placed into the independent set, or one of its neighbors $u_i \in N(v)$ is placed into the independent set
+    \item in each branch, add the chosen vertex $w$ to the solution, delete its closed neighborhood $N[w]$ from $G$ \textcolor{gray}{(since none of $w$'s neighbors can be picked later)}, and recurse with $k \coloneqq k - 1$.
 \end{enumerate}
 
-\noindent our finished \textbf{Dual Problem} is:
+\begin{center}
+\begin{tikzpicture}[>=Stealth, scale=0.95,
+  root/.style={rectangle, draw=black, rounded corners=2pt, inner sep=4pt, font=\small},
+  branch/.style={rectangle, draw=black!75, rounded corners=2pt, inner sep=3.5pt, font=\small}
+]
+  \node[root] (r) at (0, 1.5) {Pick $v$ with $\deg(v) = d \in O(n)$};
+  \node[branch] (b0) at (-4.2, 0) {$v \in I$ ($k-1$)};
+  \node[branch] (b1) at (-1.5, 0) {$u_1 \in I$ ($k-1$)};
+  \node[branch] (b2) at (1.2, 0) {$u_2 \in I$ ($k-1$)};
+  \node at (2.85, 0) {$\cdots$};
+  \node[branch] (bd) at (4.4, 0) {$u_d \in I$ ($k-1$)};
 
-\noindent\fcolorbox{blue!35}{blue!5}{%
-\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
-\[
-\begin{aligned}
-\min \quad & b_1 y_1 + b_2 y_2 + b_3 y_3 \\[4pt]
-\text{s.t.} \quad 
-& \colorbox{blue!10}{$a_{11}$} y_1 + \colorbox{blue!10}{$a_{21}$} y_2 + \colorbox{blue!10}{$a_{31}$} y_3 \ge \colorbox{blue!10}{$c_1$} \qquad {\color{gray}\leftarrow x_1 \ge 0} \\
-& \colorbox{orange!12}{$a_{12}$} y_1 + \colorbox{orange!12}{$a_{22}$} y_2 + \colorbox{orange!12}{$a_{32}$} y_3 \le \colorbox{orange!12}{$c_2$} \qquad {\color{gray}\leftarrow x_2 \le 0} \\
-& \colorbox{teal!10}{$a_{13}$} y_1 + \colorbox{teal!10}{$a_{23}$} y_2 + \colorbox{teal!10}{$a_{33}$} y_3 = \colorbox{teal!10}{$c_3$} \qquad {\color{gray}\leftarrow x_3 \text{ free}} \\[4pt]
-& y_1 \ge 0, \quad y_2 \le 0, \quad y_3 \text{ free}
-\end{aligned}
-\]
-}}
-\noindent
-\begin{minipage}[t]{0.485\linewidth}
-\small
-\renewcommand{\arraystretch}{1.3}
-\begin{tabularx}{\linewidth}{@{} l X @{$\;\longrightarrow\;$} X @{}}
+  \draw[->] (r) -- (b0);
+  \draw[->] (r) -- (b1);
+  \draw[->] (r) -- (b2);
+  \draw[->] (r) -- (bd);
+\end{tikzpicture}
+\end{center}
+
+unlike Vertex Cover (where excluding $v$ forces \emph{all} neighbors into the solution simultaneously in a single branch) excluding $v$ here only guarantees that \emph{at least one} neighbor is chosen; because $\deg(v)$ can be $\Theta(n)$, each node in the search tree can spawn $O(n)$ children up to depth $k$, resulting in a running time of $O(n^k)$ rather than $f(k) \cdot \text{poly}(n)$
+\end{gframe}
+
+In fact, there are strong reasons to believe that Parameterized Independent Set $\not \in \mathbf{FPT}$ .
+
+\subsection{Parameterized Complexity Classes}
+To classify NP-hard problems according to how effectively a parameter $k$ handles the combinatorial explosion, parameterized complexity defines a hierarchy of classes:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{} l l >{\RaggedRight\arraybackslash}X >{\RaggedRight\arraybackslash}X @{}}
 \toprule
-\multicolumn{3}{>{\columncolor{blue!10}}c}{\textbf{Max Primal $\longrightarrow$ Min Dual}} \\
+\textbf{Class} & \textbf{Running Time} & \textbf{Effect of Parameter $k$} & \textbf{Canonical Example} \\
 \midrule
-\textbf{SOB} & \textbf{Primal} & \textbf{Dual} \\
-\midrule
-\rowcolor{green!8}
-\textbf{S} & Constr. $\le$  & Var. $\ge 0$ \\
-\textbf{O} & Constr. $=$    & Var. free \\
-\rowcolor{red!6}
-\textbf{B} & Constr. $\ge$  & Var. $\le 0$ \\
+$\mathbf{FPT}$ & $f(k) \cdot \mathrm{poly}(n)$ & isolates exponential blow-up to $k$ & Parameterized Vertex Cover \\
 \addlinespace[4pt]
-\rowcolor{green!8}
-\textbf{S} & Var. $\ge 0$   & Constr. $\ge$ \\
-\textbf{O} & Var. free      & Constr. $=$ \\
-\rowcolor{red!6}
-\textbf{B} & Var. $\le 0$   & Constr. $\le$ \\
+$\mathbf{W}[1], \mathbf{W}[2]$ & believed $\notin \mathbf{FPT}$ ($\subseteq \mathbf{XP}$) & intractable for fixed-parameter algorithms & Independent Set ($\mathbf{W}[1]$), \newline Dominating Set ($\mathbf{W}[2]$) \\
+\addlinespace[4pt]
+$\mathbf{XP}$ & $O(n^{f(k)})$ & slice-wise polynomial (poly-time for each fixed $k$, degree grows with $k$) & naive $O(n^k)$ branching \\
+\addlinespace[4pt]
+$\mathbf{para\text{-}NP}$ & NP-hard for constant $k$ & parameter gives no asymptotic relief & $k$-Coloring (NP-complete for $k = 3$) \\
 \bottomrule
 \end{tabularx}
-\end{minipage}%
-\hfill
-\begin{minipage}[t]{0.485\linewidth}
-\small
-\renewcommand{\arraystretch}{1.3}
-\begin{tabularx}{\linewidth}{@{} l X @{$\;\longrightarrow\;$} X @{}}
-\toprule
-\multicolumn{3}{>{\columncolor{orange!12}}c}{\textbf{Min Primal $\longrightarrow$ Max Dual}} \\
-\midrule
-\textbf{SOB} & \textbf{Primal} & \textbf{Dual} \\
-\midrule
-\rowcolor{green!8}
-\textbf{S} & Constr. $\ge$  & Var. $\ge 0$ \\
-\textbf{O} & Constr. $=$    & Var. free \\
-\rowcolor{red!6}
-\textbf{B} & Constr. $\le$  & Var. $\le 0$ \\
-\addlinespace[4pt]
-\rowcolor{green!8}
-\textbf{S} & Var. $\ge 0$   & Constr. $\le$ \\
-\textbf{O} & Var. free      & Constr. $=$ \\
-\rowcolor{red!6}
-\textbf{B} & Var. $\le 0$   & Constr. $\ge$ \\
-\bottomrule
-\end{tabularx}
-\end{minipage}
+\end{center}
 
-\vspace{8pt}
+\textcolor{gray}{(Hierarchy: $\mathbf{FPT} \subseteq \mathbf{W}[1] \subseteq \mathbf{W}[2] \subseteq \mathbf{XP} \subseteq \mathbf{para\text{-}NP}$)}
 
-\textbf{why are they "sensible":}
-\begin{itemize}\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
-    \item \textbf{maximization ($\le$ = ceilings):} without upper caps ($\le$), profit could scale infinitely (it would make no sense)
-    \item \textbf{minimization ($\ge$ = minimum quotas):} when minimizing cost or waste, doing nothing ($x = 0$, $\text{cost} = 0$) is trivially optimal unless we add lower-bound requirements (customer demand, nutrition, safety thresholds) 
-    \item \textbf{variables ($x_j \ge 0$ = physical quantities):} decision quantities (units produced, hours worked, shipments) can't be negative
+\section{Graph Coloring (and para-NP)}
+
+Some parameterized problems remain intractable even when $k$ is fixed to a tiny constant.
+
+\begin{defframe}{Proper Coloring and $k$-Coloring}{}
+A \textbf{proper $c$-coloring} of a graph $G = (V, E)$ is an assignment $\chi : V \to \set{1, \dots, c}$ of colors to vertices such that no two adjacent vertices share the same color (i.e., $\chi(u) \neq \chi(v)$ for every edge $uv \in E$)
+
+\medskip
+\noindent\textbf{Parameterized $k$-Coloring:}
+\begin{itemize}
+    \item \textbf{instance}: a graph $G = (V, E)$ and an integer $k \in \N$
+    \item \textbf{parameter}: $k$
+    \item \textbf{objective}: decide whether $G$ admits a proper $k$-coloring
 \end{itemize}
- 
+\end{defframe}
+
+\begin{gframe}{Example: Proper $3$-Coloring}
+The graph below admits a proper $3$-coloring using red, blue, and white, since every edge connects two vertices of distinct colors:
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, scale=1.0,
+  w/.style={circle, draw=black, fill=white, inner sep=2.2pt, thick},
+  r/.style={circle, draw=black, fill=red!80!black, inner sep=2.2pt, thick},
+  b/.style={circle, draw=black, fill=blue!75!black, inner sep=2.2pt, thick},
+  e/.style={draw=black!75, thick}
+]
+  \node[w] (v1) at (0, 2.0) {};
+  \node[r] (v2) at (0.85, 2.15) {};
+  \node[r] (v3) at (0.25, 1.15) {};
+  \node[b] (center) at (1.55, 0.7) {};
+  \node[w] (v4) at (0.95, 0.25) {};
+  \node[b] (v5) at (1.75, -0.55) {};
+  \node[w] (v6) at (2.45, -0.15) {};
+  \node[r] (leaf) at (3.25, 2.0) {};
+
+  \draw[e] (v1)--(v2)--(center)--(v3)--(v1);
+  \draw[e] (v3)--(v4)--(center)--(v6)--(v5)--(v4);
+  \draw[e] (center)--(leaf);
+\end{tikzpicture}
+\end{center}
+\end{gframe}
+
+\begin{thmframe}{Intractability of $k$-Coloring}{}
+Unless $\mathbf{P} = \mathbf{NP}$, $k$-Coloring does not even admit an $\mathbf{XP}$ algorithm (running in time $O(n^{f(k)})$ for any computable function $f$). In particular, $k$-Coloring is $\mathbf{para\text{-}NP}$-complete.
+\end{thmframe}
+
+\begin{proofframe}
+The classical $3$-Coloring problem (deciding whether an input graph $G$ admits a proper $3$-coloring) is NP-complete. Suppose for contradiction that $k$-Coloring could be solved in time $O(n^{f(k)})$ for some computable function $f$. Setting $k = 3$ would solve any instance of $3$-Coloring in time $O(n^{f(3)})$. Because $f(3)$ is a fixed constant independent of $n$, this would give a polynomial-time algorithm for an NP-complete problem, implying $\mathbf{P} = \mathbf{NP}$.
+\end{proofframe}
+
+\textcolor{gray}{(if a problem is already NP-hard for a fixed constant parameter value like $k = 3$, parameterizing by $k$ cannot give a non-para-NP unless $\mathbf{P} = \mathbf{NP}$.)}
+
+\section{Bounded-Degree Independent Set}
+
+Earlier, our bounded search tree for Parameterized Independent Set failed because a vertex $v$ could have $\Theta(n)$ neighbors. What happens if we restrict the input to graphs of bounded maximum degree?
+
+\begin{defframe}{Parameterized Independent Set' (Bounded Degree)}{}
+A graph $G = (V, E)$ has \textbf{maximum degree $d$} if $\deg(v) \le d$ for every $v \in V$.
+\begin{itemize}
+    \item \textbf{instance}: a graph $G = (V, E)$ of maximum degree at most $3$ and an integer $k \in \N$
+    \item \textbf{parameter}: $k$
+    \item \textbf{objective}: decide whether $G$ contains an independent set of size at least $k$
+\end{itemize}
+
+\medskip
+\textcolor{gray}{(this is non-trivial, as unparameterized Independent Set remains NP-hard even on graphs of maximum degree at most $3$, so bounding the degree does not make the problem solvable in polynomial time by itself !)}
+\end{defframe}
+
+By the Optimality Rule for Independent Set, for any vertex $v \in V$, if a solution of size at least $k$ exists, there is one that includes either $v$ itself or at least one neighbor of $v$. 
+
+Because $\deg(v) \le 3$, the closed neighborhood $N[v] = \set{v} \cup N(v)$ contains at most $4$ vertices.
+
+\begin{gframe}{Branching Around a Degree-$3$ Vertex}
+Pick an arbitrary vertex $v \in V$ with neighbors $u_1, u_2, u_3$. We branch into at most $4$ cases, discarding the case where none of $N[v]$ is chosen:
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, scale=0.82,
+  v/.style={circle, draw=black, fill=white, inner sep=1.8pt, thick},
+  pick/.style={circle, draw=black, fill=blue!75!black, inner sep=1.8pt, thick},
+  e/.style={draw=black!80, thick},
+  de/.style={draw=black!45, dashed, thick}
+]
+  \begin{scope}[shift={(0,0)}]
+    \node[pick, label=below:{\scriptsize $v$}] (c1) at (0,0) {};
+    \node[v] (t1) at (0,0.95) {};
+    \node[v] (l1) at (-0.85,-0.55) {};
+    \node[v] (r1) at (0.85,-0.55) {};
+    \draw[e] (c1)--(t1) (c1)--(l1) (c1)--(r1);
+    \draw[de] (t1)--(l1)--(r1)--(t1);
+    \node[font=\footnotesize] at (0,-1.15) {branch 1: pick $v$};
+  \end{scope}
+
+  \begin{scope}[shift={(3.2,0)}]
+    \node[v, label=below:{\scriptsize $v$}] (c2) at (0,0) {};
+    \node[pick] (t2) at (0,0.95) {};
+    \node[v] (l2) at (-0.85,-0.55) {};
+    \node[v] (r2) at (0.85,-0.55) {};
+    \draw[e] (c2)--(t2) (c2)--(l2) (c2)--(r2);
+    \draw[de] (t2)--(l2)--(r2)--(t2);
+\node[font=\footnotesize] at (0,-1.15) {branch 2: pick $u_1$};
+  \end{scope}
+
+  \begin{scope}[shift={(6.4,0)}]
+    \node[v, label=below:{\scriptsize $v$}] (c3) at (0,0) {};
+    \node[v] (t3) at (0,0.95) {};
+    \node[pick] (l3) at (-0.85,-0.55) {};
+    \node[v] (r3) at (0.85,-0.55) {};
+    \draw[e] (c3)--(t3) (c3)--(l3) (c3)--(r3);
+    \draw[de] (t3)--(l3)--(r3)--(t3);
+    \node[font=\footnotesize] at (0,-1.15) {branch 3: pick $u_2$};
+  \end{scope}
+
+  \begin{scope}[shift={(9.6,0)}]
+    \node[v, label=below:{\scriptsize $v$}] (c4) at (0,0) {};
+    \node[v] (t4) at (0,0.95) {};
+    \node[v] (l4) at (-0.85,-0.55) {};
+    \node[pick] (r4) at (0.85,-0.55) {};
+    \draw[e] (c4)--(t4) (c4)--(l4) (c4)--(r4);
+    \draw[de] (t4)--(l4)--(r4)--(t4);
+    \node[font=\footnotesize] at (0,-1.15) {branch 4: pick $u_3$};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+\end{gframe}
+
+\begin{thmframe}{Fixed-Parameter Tractability of Bounded-Degree Independent Set}{}
+Parameterized Independent Set' can be solved in time $O(4^k \cdot n)$, and therefore belongs to $\mathbf{FPT}$.
+\end{thmframe}
+
+\begin{pseudocode}
+procedure BoundedDegIS($G, k$)
+  if $k = 0$ then
+    return true
+  if $k > 0$ and $V(G) = \emptyset$ then
+    return false
+  pick an arbitrary vertex $v \in V(G)$
+  for each $w \in N[v]$ do
+    // place $w$ into the independent set and forbid its neighbors
+    if BoundedDegIS($G - N[w], k - 1$) then
+      return true
+  return false
+end
+\end{pseudocode}
+
+
+\section{Parameterized Dominating Set}
+
+While Vertex Cover asks us to cover every edge, Dominating Set asks us to cover every vertex.
+
+\begin{defframe}{Dominating Set and Parameterized Dominating Set}{}
+Let $G = (V, E)$ be an undirected graph. A subset $X \subseteq V$ is a \textbf{dominating set} in $G$ if every vertex $v \in V$ either belongs to $X$ or has at least one neighbor in $X$; equivalently, $N[X] = V$, where $N[X] = \bigcup_{x \in X} N[x]$.
+
+\medskip
+\noindent\textbf{Parameterized Dominating Set:}
+\begin{itemize}
+    \item \textbf{instance}: a graph $G = (V, E)$ and an integer $k \in \N$
+    \item \textbf{parameter}: $k$
+    \item \textbf{objective}: decide whether $G$ admits a dominating set of cardinality at most $k$
+\end{itemize}
+\end{defframe}
+
+Just as with Parameterized Independent Set, a direct bounded search tree fails on general graphs: if a vertex $v$ is not placed in the dominating set, we only know that \emph{at least one} of its neighbors must be chosen. Because $\deg(v)$ can be $\Theta(n)$, branching over $N[v]$ gives an $O(n^k)$ algorithm rather than an $\mathbf{FPT}$ algorithm.
+
+Under standard complexity assumptions, Parameterized Dominating Set is $\mathbf{W}[2]$-complete and lies outside $\mathbf{FPT}$.
+
+\subsection{Bounded-Degree Dominating Set}
+
+If we restrict the input to graphs of maximum degree at most $3$, the closed neighborhood $N[v]$ has size at most $4$, bounding the branching factor.
+
+\begin{defframe}{Parameterized Dominating Set' (Bounded Degree)}{}
+\begin{itemize}
+    \item \textbf{instance}: a graph $G = (V, E)$ of maximum degree at most $3$ and an integer $k \in \N$
+    \item \textbf{parameter}: $k$
+    \item \textbf{objective}: decide whether $G$ admits a dominating set of cardinality at most $k$
+\end{itemize}
+
+\textcolor{gray}{(Unparameterized Dominating Set is NP-hard even on graphs of maximum degree at most $3$.)}
+\end{defframe}
+
+\begin{gframe}{Marking vs. Deleting Dominated Neighbors}
+Suppose we branch on an undominated vertex $v$ and place some vertex $w \in N[v]$ into our dominating set. Every neighbor $u \in N(w)$ is now dominated, so $u$ no longer needs to be selected as a target vertex to branch on later.
+
+But we can't delete $u \in N(w)$ from the graph as we did in Independent Set. Even though $u$ is already dominated, it might still need to be chosen into the dominating set in order to dominate its other neighbors.
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, scale=1.0,
+  v/.style={circle, draw=black, fill=white, inner sep=2.2pt, thick},
+  dom/.style={circle, draw=black, fill=red!80!black, inner sep=2.2pt, thick},
+  e/.style={draw=black!80, thick}
+]
+  \node[v] (l1) at (-1.1, 0.65) {};
+  \node[v] (l2) at (-1.1, -0.65) {};
+  \node[dom, label=above:{\scriptsize $c_1$}] (c1) at (0, 0) {};
+  \node[dom, label=above:{\scriptsize $c_2$}] (c2) at (1.5, 0) {};
+  \node[v] (r1) at (2.6, 0.65) {};
+  \node[v] (r2) at (2.6, -0.65) {};
+
+  \draw[e] (l1)--(c1)--(l2);
+  \draw[e] (c1)--(c2);
+  \draw[e] (r1)--(c2)--(r2);
+\end{tikzpicture}
+\end{center}
+\textcolor{gray}{(the unique dominating set of size $2$ is $\set{c_1, c_2}$; if we pick $c_1$ first and delete its neighbor $c_2$, we could no longer cover the two right leaves with a single remaining vertex)}
+\end{gframe}
+
+\begin{pseudocode}
+procedure BoundedDegDS($G, D, k$)
+  // $D \subseteq V(G)$ is the set of vertices already marked as dominated
+  if $V(G) \setminus D = \emptyset$ then
+    return true
+  if $k = 0$ then
+    return false
+  pick an arbitrary undominated vertex $v \in V(G) \setminus D$
+  for each $w \in N_G[v]$ do
+    // place $w$ into the dominating set, remove $w$, and mark $N_G(w)$ dominated
+    $D' \coloneqq (D \cup N_G(w)) \setminus \set{w}$
+    if BoundedDegDS($G - \set{w}, D', k - 1$) then
+      return true
+  return false
+end
+\end{pseudocode}
+
+\begin{thmframe}{Fixed-Parameter Tractability of Bounded-Degree Dominating Set}{}
+Parameterized Dominating Set' can be solved in time $O(4^k \cdot n)$, and therefore belongs to $\mathbf{FPT}$.
+\end{thmframe}
+
+\begin{cframe}{ColorLemma}{}
+When designing a bounded search tree on an exam, to check an $\mathbf{FPT}$ bound, it is necessary to check that:
+\begin{enumerate}
+    \item the branching factor is bounded by $k$ or constants
+    \item $k$ decreases by at least $1$ along every child edge
+    \item an element $u$ is only deleted if choosing another forbids $u$ from ever entering the solution or completely satisfies all constraints on $u$
+\end{enumerate}
+\end{cframe}
+
+\section{Kernelization}
+Parameterized complexity can also be helpful for understanding preprocessing/data reduction for hard problems.
+
+In practice, polynomial-time reduction rules often shrink real-world instances of NP-hard problems a lot before an exact exponential solver is invoked. However, classical complexity theory shows that we can't hope for a polynomial-time preprocessor that unconditionally shrinks every instance of an NP-complete problem.
+
+\begin{thmframe}{Impossibility of Unconditional Instance Shrinking}{}
+Unless $\mathbf{P} = \mathbf{NP}$, no NP-complete problem admits a polynomial-time preprocessing algorithm that takes any instance $I$ and outputs an equivalent instance $I'$ of the same problem with $|I'| < |I|$.
+\end{thmframe}
+
+We define kernelization for parameterized decision problems, though all reduction rules remain constructive and allow recovering a witness solution. 
+
+Here $|I|$ denotes the encoding size or number of elements in $I$ (for instance, $|V| + |E|$ for a graph $G = (V, E)$).
+
+\begin{defframe}{Kernelization and Polynomial Kernel}{}
+Let $P$ be a parameterized decision problem. A \textbf{kernelization} (or \textbf{kernelization algorithm}) for $P$ is a polynomial-time algorithm that takes as input an instance $(I, k)$ of $P$ and outputs an instance $(I', k')$ of $P$ such that:
+\begin{enumerate}
+    \item $(I, k)$ is a yes-instance of $P$ if and only if $(I', k')$ is a yes-instance of $P$ (equivalence)
+    \item there exists a computable function $h : \N \to \N$ (independent of $|I|$) such that
+    $$|I'| \le h(k) \quad \text{and} \quad k' \le h(k).$$
+    \subitem (size bound)
+\end{enumerate}
+
+The resulting instance $(I', k')$ is called a \textbf{kernel} of size $h(k)$. 
+
+If $h$ is a polynomial function ($h(k) = \text{poly}(k)$), then $(I', k')$ is called a \textbf{polynomial kernel} (and the algorithm a \textbf{polynomial kernelization}).
+\end{defframe}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, scale=1.0,
+  box/.style={rectangle, draw=black, rounded corners=2pt, inner sep=6pt, align=center},
+  kern/.style={rectangle, draw=blue!75!black, fill=blue!6, rounded corners=2pt, inner sep=5pt, align=center}
+]
+  \node[box] (in) at (0, 0) {input instance $(I, k)$ \\ {\footnotesize arbitrary size $n = |I|$}};
+  \node[kern] (out) at (7.2, 0) {kernel $(I', k')$ \\ {\footnotesize $|I'| \le h(k), \; k' \le h(k)$}};
+
+  \draw[->, thick] (in) -- node[above, font=\footnotesize] {polynomial time} node[below, font=\footnotesize] {equivalent instance} (out);
+\end{tikzpicture}
+\end{center}
+
+
 \end{document}
 
 
