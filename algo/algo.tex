@@ -8,7 +8,7 @@
 \usepackage{/home/aglaia/Documents/latex-setup/packages/frameboxes} 
 \usepackage{/home/aglaia/Documents/latex-setup/packages/title}
 
-\usetikzlibrary{arrows.meta, positioning}
+\usetikzlibrary{arrows.meta, positioning, fit, shapes.geometric}
 
 \usepackage{csquotes}
 \MakeOuterQuote{"}
@@ -3860,6 +3860,634 @@ If $h$ is a polynomial function ($h(k) = \text{poly}(k)$), then $(I', k')$ is ca
   \draw[->, thick] (in) -- node[above, font=\footnotesize] {polynomial time} node[below, font=\footnotesize] {equivalent instance} (out);
 \end{tikzpicture}
 \end{center}
+
+
+
+\chapter{Structural Decompositions}
+
+\section{Introduction}
+
+Many canonical graph problems (like \textsc{Independent Set} and \textsc{3-Colorability}) are $\mathsf{NP}$-hard on general graphs, but become solvable in linear time when restricted to trees. \textcolor{gray}{(every vertex $u$ in a tree is a $1$-vertex separator: deleting $u$ splits the graph into pairwise disconnected subtrees, and once we fix our decision at $u$, subproblems in different child subtrees cannot conflict with one another because no edges cross between them.)}
+
+Real-world instances are rarely pure trees, though they often exhibit a ``tree-like'' structure with small local cycles or dense clusters. 
+
+\textbf{Treewidth} formalizes how close a graph is to being a tree by measuring the size of the vertex separators needed to decompose it into a tree hierarchy.
+
+\subsection{Recap on Dynamic Programming for Independent Set on Trees}
+
+Before introducing tree decompositions, we review bottom-up dynamic programming on trees, as the algorithm on tree decompositions follows the exact same blueprint.
+
+\begin{defframe}{Independent Set}{}
+Let $G = (V, E)$ be an undirected graph. A subset of vertices $I \subseteq V$ is an \emph{independent set} if no two vertices in $I$ are adjacent, that is, $\set{u, v} \notin E$ for all $u, v \in I$.
+
+In the decision problem \textsc{Independent Set}, we are given a graph $G$ and an integer $k \in \N$, and ask whether $G$ contains an independent set of size at least $k$. In the weighted optimization variant \textsc{MaxIS}, we are additionally given vertex weights $w : V \to \R$ and look for an independent set $I$ maximizing $\sum_{v \in I} w(v)$.
+\end{defframe}
+
+To solve \textsc{MaxIS} on a tree $G$, we pick an arbitrary root $r \in V$ and orient all edges away from $r$. For each vertex $u \in V$, let $T_u$ denote the subtree rooted at $u$. Because $T_u$ interacts with the rest of the tree $G \setminus V(T_u)$ exclusively through the single boundary vertex $u$, we keep two values per vertex:
+\begin{itemize}
+    \item $n(u)$: the maximum weight of an independent set $I \subseteq V(T_u)$ \emph{containing} $u$ ($u \in I$), and
+    \item $n'(u)$: the maximum weight of an independent set $I \subseteq V(T_u)$ \emph{excluding} $u$ ($u \notin I$).
+\end{itemize}
+
+Let $c_1, \dots, c_d$ be the children of $u$. Combining optimal subproblem solutions from the children yields the bottom-up recurrences:
+\[n(u) = w(u) + \sum_{i=1}^{d} n'(c_i) \qquad \text{and} \qquad n'(u) = \sum_{i=1}^{d} \max\big(n(c_i),\, n'(c_i)\big).\]
+
+\section{Tree Decomposition}
+To generalize dynamic programming from trees to arbitrary graphs, we organize the vertices of a graph $G$ into overlapping clusters (called \emph{bags}) which are arranged in a tree structure $T$.
+
+(To avoid confusion between the two structures, we consistently refer to elements of $V(G)$ as \textit{vertices} and elements of $V(T)$ as \textit{nodes}).
+
+\begin{defframe}{Tree Decomposition}{}
+Let $G = (V, E)$ be an undirected graph. 
+
+A \emph{tree decomposition} of $G$ is a pair $(T, \chi)$ consisting of a tree $T = (V', E')$ and a mapping $\chi : V' \to 2^V$ assigning a \emph{bag} $\chi(t) \subseteq V$ to each node $t \in V'$ such that the following three conditions hold:
+\begin{enumerate}
+    \item every vertex of $G$ appears in at least one bag:
+    \[
+        \bigcup_{t \in V'} \chi(t) = V
+    \]
+\item for every edge $\set{v, w} \in E$, there exists at least one node $t \in V'$ such that $v, w \in \chi(t)$
+    \item for every vertex $v \in V$, the subgraph of $T$ induced by the nodes whose bags contain $v$,
+    \[
+        T\big[\set{t \in V'}[v \in \chi(t)]\big],
+    \]
+    is a connected subtree of $T$
+\end{enumerate}
+\end{defframe}
+
+\begin{center}
+\begin{tikzpicture}[
+    >=Stealth,
+    bag/.style={rectangle, rounded corners=6pt, draw=black!80, thick, fill=white, minimum height=8.5mm},
+    vtx/.style={circle, draw=blue!50!black, fill=cyan!65!blue!85, minimum size=5.2mm, inner sep=0pt, text=white, font=\small},
+    tedge/.style={draw=black!80, thick},
+    ann/.style={->, >=Stealth, thick, draw=black!85}
+]
+    % Root node (bag of size 3)
+    \node[bag, minimum width=24mm] (root) at (0, 3.0) {};
+    \node[vtx] (r1) at (-0.65, 3.0) {};
+    \node[vtx] (r2) at (0.00, 3.0) {$v$};
+    \node[vtx] (r3) at (0.65, 3.0) {};
+
+    % Level 1: Left child (bag of size 2) and Right child (bag of size 4)
+    \node[bag, minimum width=17.5mm] (c1) at (-2.1, 1.5) {};
+    \node[vtx] (c1_1) at (-2.45, 1.5) {};
+    \node[vtx] (c1_2) at (-1.75, 1.5) {$v$};
+
+    \node[bag, minimum width=30.5mm] (c2) at (2.1, 1.5) {};
+    \node[vtx] (c2_1) at (1.05, 1.5) {$v$};
+    \node[vtx] (c2_2) at (1.75, 1.5) {};
+    \node[vtx] (c2_3) at (2.45, 1.5) {$w$};
+    \node[vtx] (c2_4) at (3.15, 1.5) {};
+
+    % Level 2: Three children of the left child
+    \node[bag, minimum width=17.5mm] (g1) at (-4.1, 0.0) {};
+    \node[vtx] (g1_1) at (-4.45, 0.0) {};
+    \node[vtx] (g1_2) at (-3.75, 0.0) {};
+
+    \node[bag, minimum width=17.5mm] (g2) at (-2.1, 0.0) {};
+    \node[vtx] (g2_1) at (-2.45, 0.0) {};
+    \node[vtx] (g2_2) at (-1.75, 0.0) {};
+
+    \node[bag, minimum width=24mm] (g3) at (0.25, 0.0) {};
+    \node[vtx] (g3_1) at (-0.40, 0.0) {};
+    \node[vtx] (g3_2) at (0.25, 0.0) {};
+    \node[vtx] (g3_3) at (0.90, 0.0) {};
+
+    % Tree edges between nodes
+    \draw[tedge] (-0.35, 2.575) -- (c1.north);
+    \draw[tedge] (0.35, 2.575) -- (c2.north);
+    \draw[tedge] (-2.40, 1.075) -- (g1.north);
+    \draw[tedge] (-2.10, 1.075) -- (g2.north);
+    \draw[tedge] (-1.80, 1.075) -- (g3.north);
+
+    % "node" and "bag" / \chi(t) callout arrows
+    \node[font=\small] (lbl_node) at (1.95, 3.85) {``node'' $t$};
+    \draw[ann] (lbl_node.west) -- (1.15, 3.42);
+
+    \node[font=\small, align=center] (lbl_bag) at (2.35, 2.75) {$\chi(t)$\\[-2pt]\footnotesize``bag''};
+    \draw[ann] (lbl_bag.west) -- (0.92, 2.96);
+\end{tikzpicture}
+\end{center}
+
+\medskip
+\begin{defframe}{Width, Treewidth, and Adhesion Sets}{}
+Let $(T, \chi)$ be a tree decomposition of a graph $G$:
+\begin{itemize}
+    \item the \textbf{width} of $(T, \chi)$ is $\max_{t \in V(T)} |\chi(t)| - 1$ (the largest "bag" in the decomposition, -1)
+    \item the \textbf{treewidth} of $G$, denoted $\operatorname{tw}(G)$, is the minimum width out of all possible (valid) tree decompositions of $G$
+    \item for any tree edge $\set{t, t'} \in E(T)$, its \textbf{adhesion set} is the intersection $\chi(t) \cap \chi(t')$ of the two neighbouring bags
+\end{itemize}
+\end{defframe}
+
+
+\begin{gframe}{Vocabulary}
+\begin{center}
+    \includegraphics[scale=0.15]{assets/treewidth-vocab.png}
+\end{center}
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+\textbf{term} & \textbf{meaning in $(T, \chi)$} \\
+\midrule
+vertex $v \in V(G)$ & element of the original input graph $G$ \\
+node $t \in V(T)$ & element of the decomposition tree $T$ \\
+bag $\chi(t) \subseteq V(G)$ & subset of graph vertices assigned to node $t$ \\
+adhesion set $\chi(t) \cap \chi(t')$ & overlap of bags across a tree edge $\set{t, t'} \in E(T)$ \\
+width & $\max_{t \in V(T)} |\chi(t)| - 1$ (largest bag size minus one) \\
+\bottomrule
+\end{tabular}
+\end{center}
+A configuration that can never happen is a vertex $v$ appearing in two non-adjacent bags $\chi(t_1)$ and $\chi(t_2)$ without appearing in every bag on the (unique) path between $t_1$ and $t_2$ in $T$.
+\end{gframe}
+
+\begin{cframe}{ColorThm}{Observations}
+\begin{itemize}
+    \item Every graph $G$ has the trivial tree decomposition with a single bag $\chi(t) = V(G)$ (so, for every graph we will always have $\text{tw}(G) \leq |V(G)|-1$, but we want to be more specific)
+    \item If a bag is contained in another bag, they can be "merged" into the bigger one: if $\chi(t) \subseteq \chi(t')$ for an edge $\{t, t'\}$ of $T$, we can contract $\{t, t'\}$ into a single node with bag $\chi(t')$, and this will not increase the width
+
+        \begin{center}
+\begin{tikzpicture}[
+    scale=0.9,
+    font=\sffamily,
+    num/.style={
+        circle,
+        fill=cyan!80!blue,
+        text=white,
+        minimum size=0.6cm,
+        inner sep=0pt,
+        font=\sffamily\large
+    },
+    bag/.style={
+        draw=black!75,
+        rounded corners=8pt,
+        inner sep=4pt,
+        thick
+    },
+    orangebag/.style={
+        draw=orange!90!black,
+        rounded corners=8pt,
+        inner sep=4pt,
+        line width=1.8pt
+    },
+    edge/.style={
+        draw=black!75,
+        thick
+    }
+]
+
+\node[num] (t_1) at (0, 1.5) {1};
+\node[orangebag, fit=(t_1)] (top_bag) {};
+
+\node[num] (l_1) at (-1.55, 0) {1};
+\node[num] (l_2) at (-0.85, 0) {2};
+\node[bag, fit=(l_1)(l_2)] (left_bag) {};
+
+\node[num] (r_1) at (0.85, 0) {1};
+\node[num] (r_2) at (1.55, 0) {3};
+\node[bag, fit=(r_1)(r_2)] (right_bag) {};
+
+\draw[edge] (top_bag) -- (left_bag);
+\draw[edge] (top_bag) -- (right_bag);
+
+\draw[-{Stealth[length=3mm, width=2mm]}, line width=1.4pt] 
+    (2.5, 0.75) -- node[above, font=\sffamily\large] {contract} (4.3, 0.75);
+
+\node[num] (c_l1) at (5.15, 0.75) {1};
+\node[num] (c_l2) at (5.85, 0.75) {2};
+\node[bag, fit=(c_l1)(c_l2)] (c_left) {};
+
+\node[num] (c_r1) at (7.15, 0.75) {1};
+\node[num] (c_r2) at (7.85, 0.75) {3};
+\node[bag, fit=(c_r1)(c_r2)] (c_right) {};
+
+\draw[edge] (c_left) -- (c_right);
+
+\end{tikzpicture}
+\end{center}
+\end{itemize}
+\end{cframe}
+
+\begin{cframe}{ColorLemma}{Verifying a Tree Decomposition}
+    \vspace{-1em}
+\begin{enumerate}
+    \item axioms:
+    \begin{itemize}
+        \item verify every vertex appears in at least one bag (condition~1)
+        \item verify both endpoints of every edge appear together in at least one bag (condition~2)
+        \item for each vertex $v \in V(G)$ that appears in multiple bags, trace the bags in $T$ and verify that they induce a single connected subtree (condition~3)
+    \end{itemize}
+\item if a vertex $v$ appears in two disconnected parts of $T$, add $v$ to every bag on the unique path in $T$ joining them ($C_6$ example below)
+\end{enumerate}
+\end{cframe}
+
+
+\subsection{Canonical Examples of Tree Decompositions}
+
+\begin{gframe}{Trees and Forests ($\operatorname{tw}(G) \le 1$)}
+
+\begin{center}
+\begin{tikzpicture}[
+    >=Stealth,
+    vtx/.style={circle, draw=blue!50!black, fill=cyan!65!blue!85, minimum size=5.2mm, inner sep=0pt, text=white, font=\small\bfseries},
+    gedge/.style={draw=black!75, thick},
+    tedge/.style={draw=black!80, thick},
+    bag/.style={rectangle, rounded corners=6pt, fill=white, minimum height=7.6mm, very thick}
+]
+    \coordinate (v1) at (0.0, 3.3);
+    \coordinate (v2) at (-1.1, 2.2);
+    \coordinate (v3) at (1.1, 2.2);
+    \coordinate (v4) at (0.0, 1.1);
+    \coordinate (v5) at (2.2, 1.1);
+    \coordinate (v6) at (-1.1, 0.0);
+    \coordinate (v7) at (1.1, 0.0);
+
+    \draw[gedge] (v1) -- (v2);
+    \draw[gedge] (v1) -- (v3);
+    \draw[gedge] (v3) -- (v4);
+    \draw[gedge] (v3) -- (v5);
+    \draw[gedge] (v4) -- (v6);
+    \draw[gedge] (v4) -- (v7);
+
+    \draw[orange!85!black, solid, very thick] (v1) circle (3.5mm);
+    \node[rectangle, rounded corners=9pt, draw=green!60!black, dashed, very thick, minimum width=22.5mm, minimum height=6.4mm, rotate=45] at (-0.55, 2.75) {};
+    \node[rectangle, rounded corners=10pt, draw=violet!80!black, dotted, very thick, minimum width=23.5mm, minimum height=7.6mm, rotate=-45] at (0.55, 2.75) {};
+    \node[rectangle, rounded corners=9pt, draw=magenta!85!black, dash pattern=on 5pt off 2.5pt on 1.5pt off 2.5pt, very thick, minimum width=22.5mm, minimum height=6.4mm, rotate=45] at (0.55, 1.65) {};
+    \node[rectangle, rounded corners=10pt, draw=teal!80!black, solid, very thick, minimum width=23.5mm, minimum height=7.6mm, rotate=-45] at (1.65, 1.65) {};
+    \node[rectangle, rounded corners=9pt, draw=brown!75!black, dashed, very thick, minimum width=22.5mm, minimum height=6.4mm, rotate=45] at (-0.55, 0.55) {};
+    \node[rectangle, rounded corners=10pt, draw=blue!70!black, dotted, very thick, minimum width=23.5mm, minimum height=7.6mm, rotate=-45] at (0.55, 0.55) {};
+
+    \node[vtx] at (v1) {$1$};
+    \node[vtx] at (v2) {$2$};
+    \node[vtx] at (v3) {$3$};
+    \node[vtx] at (v4) {$4$};
+    \node[vtx] at (v5) {$5$};
+    \node[vtx] at (v6) {$6$};
+    \node[vtx] at (v7) {$7$};
+
+    \node[bag, draw=orange!85!black, solid, minimum width=9.5mm] (b1) at (5.4, 3.3) {};
+    \node[vtx] at (5.4, 3.3) {$1$};
+
+    \node[bag, draw=green!60!black, dashed, minimum width=15.5mm] (b12) at (4.1, 2.2) {};
+    \node[vtx] at (3.78, 2.2) {$1$};
+    \node[vtx] at (4.42, 2.2) {$2$};
+
+    \node[bag, draw=violet!80!black, dotted, minimum width=15.5mm] (b13) at (6.7, 2.2) {};
+    \node[vtx] at (6.38, 2.2) {$1$};
+    \node[vtx] at (7.02, 2.2) {$3$};
+
+    \node[bag, draw=magenta!85!black, dash pattern=on 5pt off 2.5pt on 1.5pt off 2.5pt, minimum width=15.5mm] (b34) at (5.4, 1.1) {};
+    \node[vtx] at (5.08, 1.1) {$3$};
+    \node[vtx] at (5.72, 1.1) {$4$};
+
+    \node[bag, draw=teal!80!black, solid, minimum width=15.5mm] (b35) at (7.8, 1.1) {};
+    \node[vtx] at (7.48, 1.1) {$3$};
+    \node[vtx] at (8.12, 1.1) {$5$};
+
+    \node[bag, draw=brown!75!black, dashed, minimum width=15.5mm] (b46) at (4.2, 0.0) {};
+    \node[vtx] at (3.88, 0.0) {$4$};
+    \node[vtx] at (4.52, 0.0) {$6$};
+
+    \node[bag, draw=blue!70!black, dotted, minimum width=15.5mm] (b47) at (6.6, 0.0) {};
+    \node[vtx] at (6.28, 0.0) {$4$};
+    \node[vtx] at (6.92, 0.0) {$7$};
+
+    \draw[tedge] (b1) -- (b12);
+    \draw[tedge] (b1) -- (b13);
+    \draw[tedge] (b13) -- (b34);
+    \draw[tedge] (b13) -- (b35);
+    \draw[tedge] (b34) -- (b46);
+    \draw[tedge] (b34) -- (b47);
+\end{tikzpicture}
+\end{center}
+
+
+Let $G$ be a tree with at least one edge. 
+
+Its tree decomposition $(T, \chi)$ (of width one) is obtained by creating one bag $\chi(e) = \set{u, v}$ for every edge $e = \set{u, v} \in E(G)$ (optionally rooted at a single-vertex bag), and linking edge-bags whenever their corresponding edges share a vertex in a tree layout matching $G$.
+
+For a forest (a disjoint union of trees), we can decompose each connected component separately and connect the resulting decomposition trees arbitrarily with empty adhesion sets, giving $\operatorname{tw}(G) = 1$ (or $0$ if $E(G) = \emptyset$).
+\end{gframe}
+
+\begin{gframe}{Cycles}
+Consider the $6$-cycle $C_6$ on vertices $\set{1, 2, 3, 4, 5, 6}$. If we were to place each edge into its own bag along a path,
+\[
+    \set{1, 2} - \set{2, 3} - \set{3, 4} - \set{4, 5} - \set{5, 6} - \set{6, 1},
+\]
+Conditions~1 and~2 would hold, but condition~3 fails: vertex $1$ appears only at the two endpoints $\set{1, 2}$ and $\set{6, 1}$, which do not induce a connected subtree.
+
+To solve this, we have to insert vertex $1$ into every intermediate bag along the path so that the subtree of bags containing $1$ becomes connected:
+
+\begin{center}
+\begin{tikzpicture}[
+    >=Stealth,
+    bag/.style={rectangle, rounded corners=4pt, draw=black, fill=blue!10, minimum width=18mm, minimum height=6.5mm, font=\small}
+]
+    \node[bag] (b1) at (0, 0) {$\set{1, 2}$};
+    \node[bag, fill=orange!15] (b2) at (2.3, 0) {$\set{2, 3, 1}$};
+    \node[bag, fill=orange!15] (b3) at (4.7, 0) {$\set{3, 4, 1}$};
+    \node[bag, fill=orange!15] (b4) at (7.1, 0) {$\set{4, 5, 1}$};
+    \node[bag, fill=orange!15] (b5) at (9.5, 0) {$\set{5, 6, 1}$};
+    \node[bag] (b6) at (11.8, 0) {$\set{6, 1}$};
+
+    \draw (b1) -- (b2) -- (b3) -- (b4) -- (b5) -- (b6);
+\end{tikzpicture}
+\end{center}
+
+Now every vertex induces a connected subpath, and the maximum bag size is $3$, giving width $3 - 1 = 2$.
+
+Because no cycle has treewidth $1$ (width-$1$ graphs are forests), $\operatorname{tw}(C_n) = 2$ for every $n \ge 3$.
+\end{gframe}
+
+\begin{gframe}{Graph with cycles}
+\begin{center}
+\begin{tikzpicture}[
+    >=Stealth,
+    gvtx/.style={circle, draw=black, fill=cyan!25, minimum size=6mm, inner sep=1pt, font=\small},
+    tbag/.style={rectangle, rounded corners=4pt, draw=black, fill=blue!10, minimum width=16mm, minimum height=6.5mm, font=\small},
+    adh/.style={font=\scriptsize, fill=white, inner sep=1.5pt}
+]
+    \node[gvtx] (f) at (0, 3.2) {$f$};
+    \node[gvtx] (h) at (-0.7, 2.3) {$h$};
+    \node[gvtx] (e) at (0.7, 2.3) {$e$};
+    \node[gvtx] (g) at (0, 1.4) {$g$};
+    \node[gvtx] (b) at (-1.1, 0.8) {$b$};
+    \node[gvtx] (a) at (-1.1, -0.2) {$a$};
+    \node[gvtx] (d) at (0, -0.8) {$d$};
+    \node[gvtx] (c) at (1.5, 0.8) {$c$};
+
+    \draw (f) -- (h) -- (g) -- (e) -- (f);
+    \draw (g) -- (b) -- (a) -- (d) -- (g);
+    \draw (f) to[bend left=25] (c);
+    \draw (c) -- (d);
+
+    \node[tbag] (root) at (6.2, 3.0) {$\set{b, d, g}$};
+    \node[tbag] (left) at (4.4, 1.5) {$\set{a, b, d}$};
+    \node[tbag] (mid) at (7.8, 1.5) {$\set{d, f, g}$};
+    \node[tbag] (c1) at (5.4, -0.3) {$\set{c, d, f}$};
+    \node[tbag] (c2) at (7.8, -0.3) {$\set{e, f, g}$};
+    \node[tbag] (c3) at (10.2, -0.3) {$\set{f, g, h}$};
+
+    \draw (root) -- node[adh, left=2pt] {$\set{b, d}$} (left);
+    \draw (root) -- node[adh, right=2pt] {$\set{d, g}$} (mid);
+    \draw (mid) -- node[adh, left=2pt] {$\set{d, f}$} (c1);
+    \draw (mid) -- node[adh] {$\set{f, g}$} (c2);
+    \draw (mid) -- node[adh, right=2pt] {$\set{f, g}$} (c3);
+\end{tikzpicture}
+\end{center}
+
+\end{gframe}
+
+\section{Separators and Adhesion Sets}
+
+To lift bottom-up dynamic programming from trees to tree decompositions, we must show that removing an adhesion set splits the underlying graph $G$ into non-interacting pieces.
+
+\begin{defframe}{Vertex Separator}{}
+Let $G = (V, E)$ be a graph, and let $A, B, X \subseteq V$ be subsets of vertices. We say that $X$ \emph{separates} $A$ and $B$ in $G$ if every path in $G$ with one endpoint in $A$ and the other endpoint in $B$ contains at least one vertex from $X$. If $|X| \le k$, we call $X$ a \emph{$k$-separation} (or separator of size at most $k$).
+\end{defframe}
+
+\begin{center}
+\begin{tikzpicture}[
+    >=Stealth,
+    vtx/.style={circle, draw=black!80, thick, fill=white, minimum size=4.8mm, inner sep=0pt},
+    xvtx/.style={circle, draw=blue!50!black, thick, fill=cyan!75!blue, minimum size=4.8mm, inner sep=0pt}
+]
+    \draw[thick, fill=gray!8] (-2.8, 0) ellipse (0.85cm and 0.95cm);
+    \node[font=\normalsize] at (-2.8, 0) {$A$};
+
+    \fill[cyan!70!blue, rounded corners=4pt] (-0.35, -1.25) rectangle (0.35, 1.25);
+    \node[font=\normalsize, text=white] at (0, 0) {$X$};
+
+    \draw[thick, fill=gray!8] (2.8, 0) ellipse (0.85cm and 0.95cm);
+    \node[font=\normalsize] at (2.8, 0) {$B$};
+
+    \node[vtx] (a1) at (-1.4, 0.65) {};
+    \node[xvtx] (x1) at (0, 0.65) {};
+    \node[vtx] (b1) at (1.4, 0.65) {};
+
+    \node[vtx] (a2) at (-1.4, -0.65) {};
+    \node[xvtx] (x2) at (0, -0.65) {};
+    \node[vtx] (b2) at (1.4, -0.65) {};
+
+    \draw[thick] (-1.98, 0.35) -- (a1) -- (x1) -- (b1) -- (1.98, 0.35);
+    \draw[thick] (-1.98, -0.35) -- (a2) -- (x2) -- (b2) -- (1.98, -0.35);
+\end{tikzpicture}
+\end{center}
+
+\begin{thmframe}{Adhesion Sets Separate Tree Components}{}
+Let $(T, \chi)$ be a tree decomposition of a graph $G$, and let $\set{t, t'} \in E(T)$ be an edge of $T$.
+
+Since $T$ is a tree, deleting the edge breaks it into two disconnected components: $N_{1}$, containing $t$, and $N_{2}$, containing $t'$.
+
+We can collect the vertices that appear into bags in $N_{1}$ inside $V_{1}$, and all those of $N_{2}$ inside $V_{2}$:
+$$
+    V_1 = \bigcup_{t_1 \in N_1} \chi(t_1)
+    \qquad \text{and} \qquad
+    V_2 = \bigcup_{t_2 \in N_2} \chi(t_2)
+$$
+We then know that the adhesion set $\chi(t) \cap \chi(t')$ separates $V_{1}$ and $V_{2}$ in $G$, i.e. every path in $G$ from a vertex in $V_{1}$ to a vertex in $V_{2}$ will pass through a vertex in $\chi_{t} \cap \chi{t'}$ 
+\end{thmframe}
+
+In the figure below, the separator would be $\set{v'}$ (the only intersection between the bags of $t$ and $t'$).
+
+The example edge in the figure shows why an edge from $N_{1}$ to $N_{2}$ is forced to touch $v'$ (the separator).
+
+\begin{itemize}
+    \item suppose $v$ (which is in $N_{1}$ and not in $t$ or $t'$) has an edge to some vertex $v'$ in $N_{2}$ (in $t_{2}$)
+    \item then they have to share a bag (by axiom 2) (since $\set{v, v'}$ is an edge in $G$, both vertices need to be together in at least one bag)
+    \item since $v$ is in $N_{1}$, that bag needs to be in $N_{1}$ (top-left)
+    \item now we have that $v'$ is in bags both in $N_{1}$ and $N_{2}$
+    \item since the bags containing $v'$ must form a connected subtree of $T$ (axiom 3), $v'$ is forced to appear in every bag along the unique path in $T$ between the top-left bag and $t_{2}$
+    \item this forces $v'$ in both $t$ and $t'$, so $v' \in \chi(t) \cap \chi(t')$
+\end{itemize}
+
+
+
+\begin{center}
+\begin{tikzpicture}[
+    >=Stealth,
+    bag/.style={rectangle, rounded corners=4pt, draw=black!80, thick, fill=white, minimum width=12mm, minimum height=6.5mm, font=\scriptsize},
+    vtx/.style={circle, draw=blue!50!black, fill=cyan!65!blue!85, minimum size=4.6mm, inner sep=0pt, text=white, font=\scriptsize},
+    tedge/.style={draw=black!80, thick}
+]
+    \draw[cyan!70!blue, thick, rounded corners=12pt] (-4.4, -0.75) rectangle (-0.55, 2.25);
+    \node[cyan!70!blue, font=\small\bfseries] at (-4.0, 1.95) {$N_1$};
+
+    \draw[purple!80!black, thick, rounded corners=12pt] (0.55, -1.55) rectangle (5.2, 2.25);
+    \node[purple!80!black, font=\small\bfseries] at (4.8, 1.95) {$N_2$};
+
+    \node[bag] (n1_top) at (-3.1, 1.45) {};
+    \node[vtx] at (-3.35, 1.45) {$v$};
+    \node[vtx] at (-2.85, 1.45) {$v'$};
+
+    \node[bag] (t1) at (-3.1, 0.15) {};
+    \node[vtx] (v_t1) at (-3.1, 0.15) {$v$};
+    \node[font=\scriptsize, below=1pt] at (t1.south) {$t_1$};
+
+    \node[bag] (t) at (-1.3, 0.8) {};
+    \node[vtx] at (-1.3, 0.8) {$v'$};
+    \node[font=\scriptsize, above=1pt] at (t.north) {$t$};
+
+    \node[bag] (tp) at (1.3, 0.8) {};
+    \node[vtx] at (1.3, 0.8) {$v'$};
+    \node[font=\scriptsize, above=1pt] at (tp.north) {$t'$};
+
+    \node[bag] (n2_mid) at (2.8, 0.8) {};
+    \node[vtx] at (2.8, 0.8) {$v'$};
+
+    \node[bag] (t2) at (4.2, 1.45) {};
+    \node[vtx] (vp_t2) at (4.2, 1.45) {$v'$};
+    \node[font=\scriptsize, above=1pt] at (t2.north) {$t_2$};
+
+    \node[bag] (n2_b1) at (4.2, 0.15) {};
+    \node[bag] (n2_b2) at (4.2, -0.95) {};
+
+    \draw[tedge] (n1_top.east) -- (t.west);
+    \draw[tedge] (t1.east) -- (t.west);
+    \draw[tedge] (t) -- (tp);
+    \draw[tedge] (tp) -- (n2_mid);
+    \draw[tedge] (n2_mid.east) -- (t2.west);
+    \draw[tedge] (n2_mid.east) -- (n2_b1.west);
+    \draw[tedge] (n2_b1) -- (n2_b2);
+
+    \draw[dashed, thick, black!75] (v_t1) to[bend right=24] node[pos=0.5, fill=white, inner sep=1pt, font=\scriptsize\bfseries] {$\times$} (vp_t2);
+\end{tikzpicture}
+\end{center}
+
+\subsection{Partitioning Trees}
+
+When you delete a tree edge $\set{t, t'}$, you get two subtrees: $T_{t}$ and $T_{t'}$, one containing each vertex.
+
+We can partition the vertices of $G$ in disjoint zones like this:
+\begin{itemize}
+    \item $\chi(U) = \cap_{u \in U} \chi(U)$ the vertices that are in a given subset $U$
+    \item the adhesion set $C = \chi(t) \cap \chi(t')$: the boundary vertices shared by both sides
+    \item $\chi_{t} = \chi(T_{t}) \setminus \chi(t')$: the vertices in the $t$ side \textit{excluding} the boundary $C$ \textcolor{gray}{(subtracting $\chi(t')$ works by axiom 3: any vertex in $\chi(T_t)$ that also appears anywhere in $T_{t'}$ must be in $\chi(t')$, so subtracting $\chi(t')$ removes the entire overlap at once)}
+    \item $\chi_{t'} = \chi(T_{t'}) \setminus \chi(t)$: symmetrically, the vertices on the $t'$ side
+\end{itemize}
+
+\begin{gframe}{example}
+consider a graph $G$ with decomposition $T$: $t_1 - t - t' - t_2$. 
+
+cutting the edge $\set{t, t'}$ splits the bags into $T_t = \set{t_1, t}$ and $T_{t'} = \set{t', t_2}$:
+\begin{align*}
+    \chi(T_t) &= \chi(t_1) \cup \chi(t) = \set{a, b, x, y}, & \chi_t &= \chi(T_t) \setminus \chi(t') = \set{a, b}, \\
+    \chi(T_{t'}) &= \chi(t') \cup \chi(t_2) = \set{x, y, c, d}, & \chi_{t'} &= \chi(T_{t'}) \setminus \chi(t) = \set{c, d}, \\
+    C &= \chi(t) \cap \chi(t') = \set{x, y}.
+\end{align*}
+\vspace{-1.5em}
+\begin{center}
+\begin{tikzpicture}[
+    scale=0.9,
+    >=Stealth,
+    bag/.style={draw=black!80, thick, rounded corners=6pt, fill=white, minimum width=1.65cm, minimum height=0.62cm, font=\small},
+    vblue/.style={circle, draw=blue!75!black, fill=blue!15, thick, inner sep=1.5pt, minimum size=17pt, font=\small},
+    vred/.style={circle, draw=red!80!black, fill=red!15, thick, inner sep=1.5pt, minimum size=17pt, font=\small},
+    vteal/.style={circle, draw=teal!80!black, fill=teal!15, thick, inner sep=1.5pt, minimum size=17pt, font=\small}
+]
+
+\node[font=\small\bfseries, anchor=west] at (-1.35, 5.55) {(a) decomposition tree $T$ with cut edge $\set{t, t'}$};
+
+\draw[fill=blue!5, draw=blue!45, dashed, rounded corners=8pt] (-1.15, 3.45) rectangle (3.95, 5.15);
+\node[font=\small, text=blue!75!black, anchor=north west] at (-1.05, 5.08) {$T_t$};
+
+\draw[fill=teal!5, draw=teal!50, dashed, rounded corners=8pt] (4.35, 3.45) rectangle (9.45, 5.15);
+\node[font=\small, text=teal!75!black, anchor=north east] at (9.35, 5.08) {$T_{t'}$};
+
+\node[bag] (t1) at (0.0, 4.15) {$\textcolor{blue!75!black}{a},\,\textcolor{blue!75!black}{b},\,\textcolor{red!80!black}{x}$};
+\node[bag] (t)  at (2.7, 4.15) {$\textcolor{blue!75!black}{b},\,\textcolor{red!80!black}{x},\,\textcolor{red!80!black}{y}$};
+\node[bag] (tp) at (5.6, 4.15) {$\textcolor{red!80!black}{x},\,\textcolor{red!80!black}{y},\,\textcolor{teal!80!black}{c}$};
+\node[bag] (t2) at (8.3, 4.15) {$\textcolor{red!80!black}{y},\,\textcolor{teal!80!black}{c},\,\textcolor{teal!80!black}{d}$};
+
+\node[font=\footnotesize, above=2pt of t1] at (0.0, 4.46) {$t_1$};
+\node[font=\footnotesize, above=2pt of t]  at (2.7, 4.46) {$t$};
+\node[font=\footnotesize, above=2pt of tp] at (5.6, 4.46) {$t'$};
+\node[font=\footnotesize, above=2pt of t2] at (8.3, 4.46) {$t_2$};
+
+\draw[thick] (t1) -- (t);
+\draw[thick, red!80!black] (t) -- (tp);
+\draw[thick] (tp) -- (t2);
+
+\draw[red!80!black, very thick, densely dashed] (4.15, 3.25) -- (4.15, 5.30);
+\node[font=\scriptsize, text=red!80!black, fill=white, inner sep=1.5pt] at (4.15, 3.25) {cut $\set{t,t'}$};
+
+\node[font=\small\bfseries, anchor=west] at (-1.35, 2.65) {(b) induced vertex partition in the original graph $G$};
+
+\draw[fill=blue!5, draw=blue!45, dashed, rounded corners=8pt] (-0.35, 0.15) rectangle (2.35, 2.25);
+\draw[fill=red!6, draw=red!65, thick, rounded corners=8pt] (3.10, 0.15) rectangle (5.20, 2.25);
+\draw[fill=teal!5, draw=teal!50, dashed, rounded corners=8pt] (5.95, 0.15) rectangle (8.65, 2.25);
+
+\node[vblue] (a) at (0.45, 1.65) {$a$};
+\node[vblue] (b) at (1.55, 0.75) {$b$};
+
+\node[vred]  (x) at (4.15, 1.70) {$x$};
+\node[vred]  (y) at (4.15, 0.70) {$y$};
+
+\node[vteal] (c) at (6.75, 1.65) {$c$};
+\node[vteal] (d) at (7.85, 0.75) {$d$};
+
+\draw[thick] (a) -- (b);
+\draw[thick] (a) -- (x);
+\draw[thick] (b) -- (x);
+\draw[thick] (b) -- (y);
+\draw[thick, red!75!black] (x) -- (y);
+\draw[thick] (x) -- (c);
+\draw[thick] (y) -- (c);
+\draw[thick] (y) -- (d);
+\draw[thick] (c) -- (d);
+
+\node[font=\footnotesize, text=blue!75!black, align=center] at (1.00, -0.35) {$\chi_t = \chi(T_t)\setminus \chi(t')$\\$= \set{a, b}$};
+\node[font=\footnotesize, text=red!80!black, align=center]  at (4.15, -0.35) {$C = \chi(t)\cap \chi(t')$\\$= \set{x, y}$};
+\node[font=\footnotesize, text=teal!80!black, align=center] at (7.30, -0.35) {$\chi_{t'} = \chi(T_{t'})\setminus \chi(t)$\\$= \set{c, d}$};
+
+\end{tikzpicture}
+\end{center}
+\end{gframe}
+
+\begin{lemmaframe}{No Crossing Edges}{}
+    Let $(T, \chi)$ be a tree decomposition of $G$, and $\set{t, t'} \in E(T)$. Then, the adhesion set $C = \chi(t) \cap \chi(t')$ separates $\chi_{t}$ from $\chi_{t'}$ in $G$; i.e., $G$ contains no edge between a vertex in $\chi_{t}$ and one in $\chi_{t'}$
+
+\end{lemmaframe}
+
+
+\begin{proofframe}
+suppose for contradiction that $G$ contains an edge $\set{u, v} \in E(G)$ with $u \in \chi_t$ and $v \in \chi_{t'}$
+\begin{itemize}
+    \item by definition of $\chi_t = \chi(T_t) \setminus \chi(t')$, we have $u \in \chi(T_t)$ and $u \notin \chi(t')$. by the connectedness condition of tree decompositions, $u$ cannot appear in any bag of $T_{t'}$, so $u \notin \chi(T_{t'})$ \textcolor{gray}{(otherwise the unique path in $T$ between $u$'s bag in $T_t$ and $u$'s bag in $T_{t'}$ would pass through $t'$, forcing $u \in \chi(t')$)}
+    \item symmetrically, since $v \in \chi_{t'} = \chi(T_{t'}) \setminus \chi(t)$, we have $v \in \chi(T_{t'})$ and $v \notin \chi(t)$, which by connectedness implies $v \notin \chi(T_t)$
+\end{itemize}
+since $V(T) = V(T_t) \cup V(T_{t'})$, no node $s \in V(T)$ has both $u \in \chi(s)$ and $v \in \chi(s)$ simultaneously. this contradicts the edge-containment condition of $(T, \chi)$ for the edge $\set{u, v}$.
+
+sono edge crosses between $\chi_t$ and $\chi_{t'}$, and $C = \chi(t) \cap \chi(t')$ separates $\chi_t$ from $\chi_{t'}$ in $G$
+\end{proofframe}
+
+\begin{lemmaframe}{Existence of a $k$-separation}{}
+let $G$ be a connected graph with $\mathrm{tw}(G) \le k$. then $|V(G)| = k + 1$ \textcolor{gray}{(or $|V(G)| \le k + 1$ when $k$ is not tight)} or $G$ has a $k$-separation, i.e., a separator of size at most $k$ separating two non-empty vertex sets.
+
+\textcolor{gray}{(every sufficiently large graph with treewidth at most $k$ has a "bottleneck" of at most $k$ vertices whose removal breaks the graph into two non-empty pieces)}
+
+\textcolor{gray}{(one of two things hold: either the graph is too small to split ($|V(G)| = k +1$, everything fits inside one bag), or it has a $k$-separation that splits it into two non-empty sets that share no vertices)}
+\end{lemmaframe}
+
+(by definition of treewidth, $\mathrm{tw}(G) \le k$ caps every bag at $k+1$ vertices, and once a graph has more than $k+1$ vertices, two adjacent non-nested bags can share at most $k$ of their $k+1$ slots—leaving a separator of size $\le k$ between them)
+
+\begin{proofframe}
+consider a tree decomposition $(T, \chi)$ of $G$ of width at most $k$ in which no bag is a subset of a neighbouring bag \textcolor{gray}{(obtained without loss of generality by contracting any tree edge $\set{t, t'}$ with $\chi(t) \subseteq \chi(t')$, which never increases the width)}.
+
+if $|V(G)| > k + 1$, then no single bag can contain all of $V(G)$ because every bag satisfies $|\chi(t)| \le k + 1$. since $\bigcup_{t \in V(T)} \chi(t) = V(G)$, the tree $T$ must have $|V(T)| \ge 2$ nodes, so we may pick an edge $\set{t, t'} \in E(T)$ connecting two adjacent nodes $t$ and $t'$.
+
+because neither bag is a subset of the other, we have $\chi(t) \setminus \chi(t') \ne \emptyset$ and $\chi(t') \setminus \chi(t) \ne \emptyset$. in particular:
+\begin{itemize}
+    \item both separated sides are non-empty, since $\emptyset \ne \chi(t) \setminus \chi(t') \subseteq \chi_t$ and $\emptyset \ne \chi(t') \setminus \chi(t) \subseteq \chi_{t'}$ \textcolor{gray}{(without contracting nested bags first, a leaf bag could equal its parent, leaving one side empty and yielding a trivial separation)}.
+    \item since at least one vertex of $\chi(t)$ lies outside $\chi(t')$, the adhesion set satisfies
+    \[
+        |C| = |\chi(t) \cap \chi(t')| \le |\chi(t)| - 1 \le (k + 1) - 1 = k.
+    \]
+\end{itemize}
+by the previous lemma, $C = \chi(t) \cap \chi(t')$ separates $\chi_t$ from $\chi_{t'}$ in $G$, so $C$ is a $k$-separation of $G$.
+\end{proofframe}
+
 
 
 \end{document}
