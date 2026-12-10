@@ -7,7 +7,8 @@ the collection of my notes for the MSc Logic and AI at TU Wien !
 | [Formal Methods in Systems Engineering](../../raw/main/FORSYTE/forsyte.pdf) (FORSYTE) | WIP |
 |[Computer-Aided Verification](../../raw/main/CAV/CAV.pdf) (CAV) | WIP|
 |[Algorithmics](../../raw/main/algo/algo.pdf) |WIP| 
-|Discrete Mathematics |☒ |
+|Discrete Mathematics | ☒ |
+|Discrete Mathematics Exercise Sheets | handwritten solutions |
 
 > they're here mainly here because i strongly believe in open knowledge
  
