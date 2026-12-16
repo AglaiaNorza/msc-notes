@@ -9,6 +9,13 @@
 \usepackage{/home/aglaia/Documents/latex-setup/packages/title}
 
 \usepackage{bussproofs}
+\usepackage{booktabs}
+\usepackage{tabularx, ragged2e}
+
+\usepackage{csquotes}
+\MakeOuterQuote{"}
+
+\usetikzlibrary{arrows.meta}
 
 \setuniversity{Technische Universität Wien}
 \setcoursename{Logic and Computation}
@@ -33,6 +40,8 @@
 \clearpage
 
 \chapter{Proof Theory}
+\todo[inline]{This chapter is not the best. I will make it better when i study for the exam.}
+
 Proof theory is concerned with \textit{provability} rather than just truth.
 
 \begin{defframe}{Deductive System}{}
@@ -50,7 +59,7 @@ Proof theory is concerned with \textit{provability} rather than just truth.
 \end{defframe}
 
 \begin{defframe}{Proof}{}
-    Let $\Sigma$ be a deductive system. A proof (or derivation) of $P$ in $\Sigma$ is a finite tree of WFF rooted in $P$ such that the leafs are formulas in $Ax$ and all the internal nodes are obtained from formulas in $Ax$ and/or (already) derived formulas using a rule in $R$.
+    Let $\Sigma$ be a deductive system. A proof (or derivation) of $P$ in $\Sigma$ is a finite tree of WFF rooted in $P$ such that the leafs are formulae in $Ax$ and all the internal nodes are obtained from formulae in $Ax$ and/or (already) derived formulae using a rule in $R$.
 \end{defframe}
 
 \section{Natural Deduction}
@@ -202,7 +211,7 @@ The objective of a Hilbert system is to eliminate the rule $(\to i)$.
 \begin{defframe}{Derivation in a Hilbert System}{}
 A \textit{derivation} (or proof) of $\Gamma \vdash A$ in a Hilbert system $\mathcal{H}$ is a tree rooted in $A$ such that:
 \begin{itemize}
-    \item its \textbf{leaves} are either instances of axiom schemas in $\mathcal{H}$ or formulas belonging to $\Gamma$
+    \item its \textbf{leaves} are either instances of axiom schemas in $\mathcal{H}$ or formulae belonging to $\Gamma$
     \item its \textbf{internal nodes} are obtained from previous nodes or leaves exclusively via \textit{Modus Ponens} ($MP$)
 \end{itemize}
 \end{defframe}
@@ -274,7 +283,7 @@ To represent all standard connectives using Modus Ponens, we can adopt the follo
 \section{Equivalence between Natural Deduction and Hilbert Systems}
 
 \begin{thmframe}{}{}
-For any set of formulas $\Gamma$ and formula $P$, Natural Deduction (ND) and Hilbert Systems (HS) are equivalent:
+For any set of formulae $\Gamma$ and formula $P$, Natural Deduction (ND) and Hilbert Systems (HS) are equivalent:
 \[
     \Gamma \vdash_{\text{ND}} P \iff \Gamma \vdash_{\text{HS}} P
 \]
@@ -324,10 +333,10 @@ which can be read as "from the premises $A_{1}, \dots, A_{n}$ follows the conclu
 
 \begin{gframe}{Some terminology}
 \begin{itemize}
-    \item \textbf{contexts:} the sets of formulas (like $\Gamma$ or $\Delta$) carried through the rules without being directly modified
+    \item \textbf{contexts:} the sets of formulae (like $\Gamma$ or $\Delta$) carried through the rules without being directly modified
     \item \textbf{cut formula:} the formula that is eliminated when applying a cut rule
     \item \textbf{principal formula:} the new formula introduced by a logical rule
-    \item \textbf{active formulas:} the sub-formulas in the premises that are combined to build the principal formula
+    \item \textbf{active formulae:} the sub-formulae in the premises that are combined to build the principal formula
 \end{itemize}
 \end{gframe}
 
@@ -335,7 +344,7 @@ which can be read as "from the premises $A_{1}, \dots, A_{n}$ follows the conclu
 Sequent calculus has four types of rules: axioms, the cut rule, logical and structural rules.
 
 \subsubsection*{Structural Rules}
-Structural rules manipulate the context (the sets of formulas surrounding the active formulas) rather than the logical connectives.
+Structural rules manipulate the context (the sets of formulae surrounding the active formulae) rather than the logical connectives.
 
 \begin{center}
 \AxiomC{$\Gamma, B, A, \Delta \vdash C$}
@@ -471,13 +480,13 @@ For example, we could introduce a rule like:
 \UnaryInfC{$\Gamma \vdash A$}
 \DisplayProof
 \end{center}
-However, this is problematic because the premise contains more connectives than the conclusion. We do not want this, because the premises must be subformulas of the conclusions to maintain the subformula property.
+However, this is problematic because the premise contains more connectives than the conclusion. We do not want this, because the premises must be subformulae of the conclusions to maintain the subformula property.
 
 Alternatively, we could add the Law of Excluded Middle as an axiom ($\vdash A \vee \neg A$), but then we would \underline{have} to use the CUT rule to make use of it in proofs.
 
 Instead, the solution is to consider sequents that allow \textbf{many premises} \textit{and} \textbf{many conclusions}:
 $$A_1, \dots, A_n \vdash B_1, \dots, B_m$$
-In this structure, the formulas on the left side ($A_i$) are implicitly connected by AND, while the formulas on the right side ($B_j$) are implicitly connected by OR. 
+In this structure, the formulae on the left side ($A_i$) are implicitly connected by AND, while the formulae on the right side ($B_j$) are implicitly connected by OR. 
 
 As a consequence of having multiple conclusions, the structural rules must now apply to both the left and the right sides of the turnstile.
 
@@ -693,7 +702,7 @@ $$ \neg A_1 \vee \dots \vee \neg A_m \vee B_1 \vee \dots \vee B_n $$
 \section{Equivalence between Hilbert Systems and Sequent Calculus}
 
 \begin{thmframe}{}{}
-For any set of formulas $\Gamma$ and formula $P$:
+For any set of formulae $\Gamma$ and formula $P$:
 \[
     \Gamma \vdash_{\text{HS}} P \iff \Gamma \vdash_{\text{SC}} P
 \]
@@ -793,10 +802,10 @@ A naive formulation of the quantifier rules can lead to issues with invertibilit
 Given a sequent $\Gamma \vdash \Delta$, the proof search algorithm proceeds as follows:
 \begin{enumerate}
     \item try to apply logical (or quantifier) rules backward to the first compound formula of $\Gamma$ (for odd steps) and $\Delta$ (for even steps)
-    \item generated auxiliary formulas are added to the end of the context
+    \item generated auxiliary formulae are added to the end of the context
     \item the terms of the language are enumerated. When applying $(\forall l)$ or $(\exists r)$, select the first term in the enumeration that has not yet been chosen.
 \end{enumerate}
-The algorithm stops on a branch if it encounters a \textbf{success} (the sequent is an Axiom) or a \textbf{failure} (the sequent is of the form $\Pi \vdash \Sigma$, where $\Pi$ and $\Sigma$ contain only atomic formulas and $\Pi \cap \Sigma = \emptyset$).
+The algorithm stops on a branch if it encounters a \textbf{success} (the sequent is an Axiom) or a \textbf{failure} (the sequent is of the form $\Pi \vdash \Sigma$, where $\Pi$ and $\Sigma$ contain only atomic formulae and $\Pi \cap \Sigma = \emptyset$).
 \end{gframe}
 
 \begin{thmframe}{Completeness of First-Order LK}{}
@@ -806,9 +815,9 @@ The algorithm stops on a branch if it encounters a \textbf{success} (the sequent
     \vspace{-1em}
 Applying the proof search algorithm yields either a closed proof tree ($\Gamma \vdash \Delta$) or a tree with at least one failure/infinite branch ($\Gamma \not\models \Delta$). 
     
-If there is an infinite branch, we extract a \textit{canonical interpretation} (countermodel) out of it. The domain $D_{\mathcal{A}}$ consists of all terms in the language. We assign truth values to atomic formulas based on their presence in the left-hand side of the sequents in the infinite branch. 
+If there is an infinite branch, we extract a \textit{canonical interpretation} (countermodel) out of it. The domain $D_{\mathcal{A}}$ consists of all terms in the language. We assign truth values to atomic formulae based on their presence in the left-hand side of the sequents in the infinite branch. 
 
-Using the concept of witnesses (formulas evaluated to false in the premise that trace back to the conclusion), it can be shown that assuming $\Gamma \models \Delta$ alongside an infinite failure branch leads to a contradiction, proving that a valid sequent must produce a finite, closed proof tree.
+Using the concept of witnesses (formulae evaluated to false in the premise that trace back to the conclusion), it can be shown that assuming $\Gamma \models \Delta$ alongside an infinite failure branch leads to a contradiction, proving that a valid sequent must produce a finite, closed proof tree.
 \end{proofframe}
 
 \begin{cframe}{ColorLemma}{Immediate Consequences}
@@ -840,7 +849,7 @@ Using the concept of witnesses (formulas evaluated to false in the premise that 
 
     \item \textbf{Sequent Calculus (SC):}
     \begin{itemize}
-        \item Operates on sequents ($\Gamma \vdash \Delta$) rather than bare formulas. 
+        \item Operates on sequents ($\Gamma \vdash \Delta$) rather than bare formulae. 
         \item Connectives are never eliminated, only introduced (either on the Left or the Right of the turnstile). Also features structural rules (weakening, contraction, exchange) to manage the contexts.
     \end{itemize}
 \end{itemize}
@@ -849,7 +858,7 @@ Using the concept of witnesses (formulas evaluated to false in the premise that 
 How do you upgrade a constructive/intuitionistic system to a Classical one?
 \begin{itemize}
     \item \textit{natural deduction:} add the RAA rule. (Assuming $\neg A$ yields $\bot \implies$ conclude $A$).
-    \item \textit{sequent calculus:} move from $LJ$ to LK; allow multiple formulas on the right of the turnstile. This implicitly encodes the Law of Excluded Middle, as the right side represents a disjunction (OR).
+    \item \textit{sequent calculus:} move from $LJ$ to LK; allow multiple formulae on the right of the turnstile. This implicitly encodes the Law of Excluded Middle, as the right side represents a disjunction (OR).
 \end{itemize}
 
 \subsection*{FOL-specific}
@@ -936,24 +945,622 @@ the variable $y$ inside an existential elimination acts like a local variable, a
 
 In ND, $(\exists e)$ requires that the conclusion $C$ does not contain $y$ free, ensuring $y$ stays inside its local scope. By choosing $C = P(y)$, the witness $y$ "escapes" its scope into the main derivation line. Once outside, it is no longer bound to any assumption, allowing a subsequent $(\forall i)$ step to incorrectly claim that $P$ holds for \textit{all} $x$.
 
-\paragraph{Rule Equivalences}
+\chapter{Limits of First-Order Logic}
+While propositional logic is decidable via finite truth tables, first-order logic's expressive power is much bigger, thanks to quantifiers, functions, and relations over arbitrary domains. 
+This chapter examines the trade-off between that expressive power and the fundamental (model-theoretic) limits of FOL.
+
+\section{Truth Tables?}
+In propositional logic, checking satisfiability reduces to testing finitely many truth assignments. The first-order analogue of a truth table is an interpretation $(\mathcal{B}, \xi^{\mathcal{B}})$ whose domain $D_{\mathcal{B}}$ is finite. 
+
+Unlike propositional formulae, a satisfiable FOL formula doesn't necessarily have a finite model.
+
+\begin{gframe}{example: a formula satisfiable only in infinite domains}
+Consider the first-order sentence $P^{<}$ over a binary predicate symbol $P$ and a unary function symbol $f$:
+\[
+P^{<} := \forall x\, P(x, f(x)) \land \forall y\, \neg P(y, y) \land \forall u \forall v \forall w\, \bigl((P(u, v) \land P(v, w)) \to P(u, w)\bigr).
+\]
+\begin{itemize}
+    \item $\forall x\, P(x, f(x))$ enforces \emph{seriality} \textcolor{gray}{(every element has a $P$-successor $f(x)$, so no chain can terminate at a maximal element)}
+    \item $\forall y\, \neg P(y, y)$ enforces \emph{irreflexivity} \textcolor{gray}{(self-loops are forbidden; without this conjunct, a one-element domain $\set{a}$ with $f^{\mathcal{B}}(a) = a$ and $(a,a) \in P^{\mathcal{B}}$ satisfies the formula)}
+    \item $\forall u \forall v \forall w\, ((P(u, v) \land P(v, w)) \to P(u, w))$ enforces \emph{transitivity} \textcolor{gray}{(any directed path also has a direct edge, so any finite would be a (forbidden) self-loop)}
+\end{itemize}
+$P^{<}$ is satisfiable in an infinite domain: take $D_{\mathcal{A}} = \N$, interpret $P^{\mathcal{A}}$ as the strict order $<$, and set $f^{\mathcal{A}}(n) = n + 1$. 
+
+However, no finite interpretation satisfies $P^{<}$.
+\end{gframe}
+
+\begin{proofframe}
+Assume for contradiction that there exists a satisfying interpretation $(\mathcal{B}, \xi^{\mathcal{B}})$ with a finite domain $D_{\mathcal{B}}$ of cardinality $n \ge 1$. 
+
+Pick an initial element $u_0 \in D_{\mathcal{B}}$ and generate a sequence $u_0, u_1, \dots, u_n \in D_{\mathcal{B}}$ by setting $u_{k+1} = f^{\mathcal{B}}(u_k)$ for $0 \le k \le n - 1$. By the first conjunct $\forall x\, P(x, f(x))$, we have:
+\[
+(u_0, u_1) \in P^{\mathcal{B}}, \quad (u_1, u_2) \in P^{\mathcal{B}}, \quad \dots, \quad (u_{n-1}, u_n) \in P^{\mathcal{B}}.
+\]
+Since $|D_{\mathcal{B}}| = n$, the element $f^{\mathcal{B}}(u_n) \in D_{\mathcal{B}}$ must coincide with some $u_i$ already appearing among $u_0, \dots, u_n$ \textcolor{gray}{(by PHP)}. 
+
+Thus:
+\[
+(u_n, u_i) \in P^{\mathcal{B}} \quad (\Theta_1).
+\]
+If $i = n$, then $(u_n, u_n) \in P^{\mathcal{B}}$ holds immediately. Otherwise $0 \le i < n$, and applying the transitivity conjunct repeatedly along the chain $(u_i, u_{i+1}), \dots, (u_{n-1}, u_n)$ yields:
+\[
+(u_i, u_n) \in P^{\mathcal{B}} \quad (\Theta_2).
+\]
+Applying transitivity one final time to $(\Theta_1)$ and $(\Theta_2)$ gives $(u_n, u_n) \in P^{\mathcal{B}}$, which falsifies the second conjunct $\forall y\, \neg P(y, y)$. Contradiction.
+
 \begin{center}
-\begin{tabular}{|l|l|l|}
-\hline
-\textbf{Goal} & \textbf{Natural Deduction} & \textbf{Sequent Calculus (LK)} \\
-\hline
-use an "if-then" statement & implication elimination $(\to e)$ & left implication $(\to l)$ \\
-\hline
-prove an "if-then" statement & implication intro $(\to i)$ & right implication $(\to r)$ \\
-\hline
-use a fact & modus ponens / $(\to e)$ & the cut rule (admissible) \\
-\hline
-explore cases of an "or" & disjunction elimination $(\vee e)$ & left disjunction $(\vee l)$ \\
-\hline
-prove by contradiction & raa & right side of turnstile ($\Delta$) \\
-\hline
-\end{tabular}
+\begin{tikzpicture}[
+    >=Stealth,
+    node distance=1.8cm,
+    every node/.style={font=\small},
+    state/.style={circle, draw, minimum size=8.5mm, inner sep=1pt}
+]
+    \node[state] (ui) {$u_i$};
+    \node[state, right=of ui] (ui1) {$u_{i+1}$};
+    \node[right=1.2cm of ui1] (dots) {$\cdots$};
+    \node[state, right=1.2cm of dots] (un) {$u_n$};
+
+    \draw[->] (ui) -- node[above=2pt] {$P$} (ui1);
+    \draw[->] (ui1) -- (dots);
+    \draw[->] (dots) -- node[above=2pt] {$P$} (un);
+
+    \draw[->, bend left=38] (un) to node[below=3pt] {$(\Theta_1):\; u_i = f^{\mathcal{B}}(u_n)$} (ui);
+    \draw[->, dashed, bend left=38] (ui) to node[above=3pt] {$(\Theta_2)$: transitivity} (un);
+
+    \draw[->, dotted, out=30, in=-30, looseness=6] (un) to node[right=3pt] {$(u_n, u_n) \in P^{\mathcal{B}}$} (un);
+\end{tikzpicture}
 \end{center}
+
+\end{proofframe}
+
+\section{Parenthesis: Normal Forms in FOL}
+To make reasoning easier, we can transform formulae into standardized syntactic shapes before checking satisfiability.
+
+\begin{defframe}{prenex normal form (PNF)}{}
+A first-order formula $P$ is in \emph{prenex normal form} if it has the structure
+\[
+\mathcal{Q}_1 x_1 \dots \mathcal{Q}_n x_n\, Q
+\]
+where $\mathcal{Q}_i \in \set{\forall, \exists}$ for all $1 \le i \le n$, and $Q$ contains no quantifiers.
+
+\textcolor{gray}{(all of the quantifiers are in front of the formula)}
+\end{defframe}
+
+\begin{thmframe}{Prenex normal form theorem}{}
+For every first-order formula $P$, there exists a formula $P'$ in prenex normal form such that $P \equiv P'$ \textcolor{gray}{(obtained by pushing negations inward and pulling quantifiers out after renaming bound variables to avoid variable capturing)}.
+\end{thmframe}
+
+Skolem Form allows us to eliminate existential quantifiers without losing satisfiability. Each existentially quantified variable is replaced by a fresh constant or function symbol whose arguments record the universal quantifiers governing it.
+
+\begin{defframe}{Skolem form}{}
+Let $P$ be a formula in prenex normal form $\mathcal{Q}_1 x_1 \cdots \mathcal{Q}_n x_n\, P_1$, where $\mathcal{Q}_i \in \set{\forall, \exists}$ and $P_1$ is quantifier-free. The \emph{Skolem form} of $P$, denoted $P^S$ or $\mathrm{sk}(P)$, is obtained by iteratively eliminating every existential quantifier $\mathcal{Q}_t x_t = \exists x_t$ via the following rules:
+\begin{itemize}
+    \item \textbf{case 1 (no preceding universal quantifiers):} 
+        \subitem if $\mathcal{Q}_t$ is not in the scope of any $\forall$-quantifier, introduce a fresh constant symbol $c$ that does not appear in $P_1$, delete $\mathcal{Q}_t x_t$ from the prefix, and substitute $c$ for $x_t$ in $P_1$
+    \item \textbf{case 2 (within universal quantifiers):} 
+        \subitem if $\mathcal{Q}_t$ is in the scope of the universal quantifiers $\mathcal{Q}_{t_1} x_{t_1}, \dots, \mathcal{Q}_{t_m} x_{t_m}$ with $m > 0$, introduce a fresh $m$-ary function symbol $g^m$ that does not appear in $P_1$, delete $\mathcal{Q}_t x_t$ from the prefix, and replace every occurrence of $x_t$ in $P_1$ with $g^m(x_{t_1}, \dots, x_{t_m})$
+\end{itemize}
+\end{defframe}
+
+Consider the prenex formula over relation symbols $R$, $S$, and $T$:
+\[
+P := \exists u \forall x \exists v \forall y \exists w\, \bigl(R(u, x) \land (S(x, v) \to T(u, x, y, w))\bigr).
+\]
+We can eliminate the existential quantifiers from left to right:
+\begin{enumerate}
+    \item \textbf{$\exists u$ (case 1):} 
+
+        no $\forall$-quantifier precedes $\exists u$ ($m = 0$); we introduce a fresh constant symbol $c$, remove $\exists u$ from the prefix, and replace $u$ with $c$:
+    \[
+    P^{(1)} = \forall x \exists v \forall y \exists w\, \bigl(R(c, x) \land (S(x, v) \to T(c, x, y, w))\bigr).
+    \]
+
+    \item \textbf{$\exists v$ (case 2, $m = 1$):}
+
+        $\exists v$ lies in the scope of the universal quantifier $\forall x$; we introduce a fresh unary function symbol $f$, remove $\exists v$ from the prefix, and replace $v$ with $f(x)$:
+    \[
+    P^{(2)} = \forall x \forall y \exists w\, \bigl(R(c, x) \land (S(x, f(x)) \to T(c, x, y, w))\bigr).
+    \]
+
+\item \textbf{$\exists w$ (case 2, $m = 2$):} 
+
+
+    $\exists w$ lies in the scope of two universal quantifiers, $\forall x$ and $\forall y$; we introduce a fresh binary function symbol $g$, remove $\exists w$ from the prefix, and replace $w$ with $g(x, y)$:
+    \[
+    P^S = \forall x \forall y\, \bigl(R(c, x) \land (S(x, f(x)) \to T(c, x, y, g(x, y)))\bigr).
+    \]
+\end{enumerate}
+
+\begin{gframe}{why case 2 is necessary: quantifier dependence}
+Consider the sentence
+\[
+P := \exists z \forall x \exists y\, \bigl((0 < z) \land (x < y)\bigr)
+\]
+interpreted over the natural numbers $\N$ with the standard order $<$. 
+
+Here $P$ is true: pick $z = 1$, and for any $x \in \N$, pick $y = x + 1$.
+\begin{itemize}
+    \item we can eliminate $\exists z$ with a fresh constant $c$ because no $\forall$ precedes $z$;
+
+        however, if we also applied case 1 to $\exists y$ using a constant $d$, we would obtain $\forall x\, ((0 < c) \land (x < d))$, which means we would need a single $d$ larger than every $x \in \N$, which is false in $(\N, <)$ and unsatisfiable in any infinite linear order
+    \item because $\exists y$ sits inside the scope of $\forall x$, the choice of $y$ depends on $x$; 
+
+        case 2 replaces $y$ with a unary Skolem function $g(x)$, and
+    \[
+    P^S = \forall x\, \bigl((0 < c) \land (x < g(x))\bigr),
+    \]
+is true in $\N$ by interpreting $c^{\N} = 1$ and $g^{\N}(x) = x + 1$
+\end{itemize}
+\end{gframe}
+
+\begin{thmframe}{Equisatisfiability of Skolem form}{}
+A first-order formula $P$ is satisfiable if and only if its Skolem form $P^S$ is satisfiable.
+\end{thmframe}
+
+\begin{proofframe}
+By induction on the number of existential quantifiers in the prenex prefix of $P$, it suffices to show that eliminating a single existential quantifier $\exists x_t$ preserves satisfiability. Let
+\[
+P = \mathcal{Q}_1 x_1 \cdots \mathcal{Q}_{t-1} x_{t-1} \exists x_t \mathcal{Q}_{t+1} x_{t+1} \cdots \mathcal{Q}_n x_n\, P_1(x_1, \dots, x_t, \dots, x_n)
+\]
+and let
+\[
+P^S = \mathcal{Q}_1 x_1 \cdots \mathcal{Q}_{t-1} x_{t-1} \mathcal{Q}_{t+1} x_{t+1} \cdots \mathcal{Q}_n x_n\, P_1\bigl(x_1, \dots, x_{t-1}, f(x_{t_1}, \dots, x_{t_m}), x_{t+1}, \dots, x_n\bigr),
+\]
+where $\mathcal{Q}_{t_1} x_{t_1}, \dots, \mathcal{Q}_{t_m} x_{t_m}$ are the universal quantifiers preceding $\exists x_t$ \textcolor{gray}{(with $m = 0$ treating $f$ as a fresh constant $c$)}.
+
+\medskip
+\noindent ($\Rightarrow$) Suppose there exists an interpretation $(\mathcal{A}, \xi^{\mathcal{A}})$ that satisfies $P$. 
+
+Then for every tuple of domain elements $(a_{t_1}, \dots, a_{t_m}) \in D_{\mathcal{A}}^m$ assigned to $(x_{t_1}, \dots, x_{t_m})$, there exists at least one witness $a_t \in D_{\mathcal{A}}$ such that
+\[
+\mathcal{Q}_{t+1} x_{t+1} \cdots \mathcal{Q}_n x_n\, P_1(x_1, \dots, x_{t-1}, x_t, x_{t+1}, \dots, x_n)
+\]
+holds when $x_t$ is assigned $a_t$. 
+
+Define the interpretation of the fresh function symbol $f$ on $D_{\mathcal{A}}$ by mapping each tuple $(a_{t_1}, \dots, a_{t_m})$ to $a_t$:
+\[
+f^{\mathcal{A}}(a_{t_1}, \dots, a_{t_m}) := a_t.
+\]
+Expanding $\mathcal{A}$ with $f^{\mathcal{A}}$ leaves the truth values of all original symbols unchanged, and $f(x_{t_1}, \dots, x_{t_m})$ evaluates directly to the required witness $a_t$. 
+
+Hence $(\mathcal{A}, \xi^{\mathcal{A}}) \models P^S$.
+
+\medskip
+\noindent ($\Leftarrow$) We argue by contrapositive (equivalently, assuming $P$ is unsatisfiable and deriving a contradiction from the satisfiability of $P^S$). 
+
+Suppose for contradiction that $P$ is unsatisfiable, yet there exists a model $(\mathcal{A}, \xi^{\mathcal{A}})$ of $P^S$. Because $(\mathcal{A}, \xi^{\mathcal{A}}) \models P^S$, for every assignment of $(a_{t_1}, \dots, a_{t_m}) \in D_{\mathcal{A}}^m$, the domain element $a_t := f^{\mathcal{A}}(a_{t_1}, \dots, a_{t_m}) \in D_{\mathcal{A}}$ satisfies
+\[
+\mathcal{Q}_{t+1} x_{t+1} \cdots \mathcal{Q}_n x_n\, P_1\bigl(x_1, \dots, x_{t-1}, f(x_{t_1}, \dots, x_{t_m}), x_{t+1}, \dots, x_n\bigr).
+\]
+Consequently, for every choice of $a_{t_1}, \dots, a_{t_m} \in D_{\mathcal{A}}$, there exists an element in $D_{\mathcal{A}}$ (namely, $f^{\mathcal{A}}(a_{t_1}, \dots, a_{t_m})$) witnessing $\exists x_t$. Thus $(\mathcal{A}, \xi^{\mathcal{A}}) \models P$, contradicting the assumption that $P$ is unsatisfiable.
+\end{proofframe}
+
+\newpage
+So, our forms are:
+\begin{center}
+\begin{tikzpicture}[
+    node distance=0.6cm,
+    box/.style={
+        draw=black!25, rounded corners=5pt, fill=black!2,
+        text width=0.92\textwidth, inner sep=8pt, font=\small
+    },
+    equiv/.style={
+        fill=teal!15, text=teal!80!black, rounded corners=3pt,
+        font=\scriptsize\bfseries, inner xsep=5pt, inner ysep=2pt
+    },
+    equisat/.style={
+        fill=orange!18, text=orange!80!black, rounded corners=3pt,
+        font=\scriptsize\bfseries, inner xsep=5pt, inner ysep=2pt
+    }
+]
+
+\node[box, fill=blue!3, draw=blue!20] (dnf) {
+    \textbf{\normalsize Propositional Base: DNF / CNF} \hfill \tikz[baseline=-0.5ex]\node[equiv]{Logical equivalence ($P \equiv P'$)}; \\[3pt]
+    \textbf{shape:} disjunction of conjunctions / vice versa) \hspace{7em} propositional boolean structure
+};
+
+\node[box, below=0.8cm of dnf] (pnf) {
+    \textbf{\normalsize Prenex Normal Form} \hfill \tikz[baseline=-0.5ex]\node[equiv]{Logical equivalence ($P \equiv P'$)}; \\[3pt]
+    \textbf{shape:} $\mathcal{Q}_1 x_1 \dots \mathcal{Q}_n x_n\, Q$ ($Q$ quantifier-free) \hspace{8em} isolates all quantifiers in a prefix
+};
+
+\node[box, below=of pnf] (skolem) {
+    \textbf{\normalsize Skolem Form} \hfill \tikz[baseline=-0.5ex]\node[equisat]{Equisatisfiability ($P \text{ sat} \Leftrightarrow P^S \text{ sat}$)}; \\[3pt]
+        \textbf{shape:} $\forall y_1 \dots \forall y_k\, Q'$ (subset of Prenex; no $\exists$) \hspace{8em} eliminates existential choices
+};
+
+\node[box, below=of skolem] (clausal) {
+    \textbf{\normalsize Clausal Normal Form} \hfill \tikz[baseline=-0.5ex]\node[equisat]{Equisatisfiability}; \\[3pt]
+        \textbf{shape:} universal prefix + CNF matrix (subset of Skolem)  \hspace{7em} input for resolution
+};
+
+\draw[->, >=Stealth, thick, black!45] (pnf) -- node[right, font=\scriptsize, text=black!65]{Skolemize $\exists$} (skolem);
+\draw[->, >=Stealth, thick, black!45] (skolem) -- node[right, font=\scriptsize, text=black!65]{convert $Q'$ to CNF} (clausal);
+
+\end{tikzpicture}
+\end{center}
+
+\textcolor{gray}{(why equisatisfiability instead of $\equiv$: Skolemization replaces existential variables with fresh constant or function symbols; this enlarges the signature, so $P$ and $P^S$ cannot be logically equivalent across all structures, yet one has a model iff the other does)}
+
+\section{First-Order Logic with Equality}
+In standard first-order logic, variable assignments $\xi^{\mathcal{A}}$ map variables to domain elements without requiring injectivity. 
+
+So, writing two distinct variables does not force them to refer to two distinct objects: the formula $\exists x \exists y\, (P(x) \land P(y))$ holds in a single-element domain $D_{\mathcal{A}} = \set{a}$ with $P^{\mathcal{A}} = \set{a}$ by setting $\xi^{\mathcal{A}}(x) = \xi^{\mathcal{A}}(y) = a$.
+
+To express cardinality constraints or specify data structures, we need to extend the language with an explicit identity predicate.
+
+\begin{defframe}{model with equality}{}
+Extend the first-order language with a distinguished binary predicate symbol $\sim$ (later written $=$). An interpretation $(\mathcal{A}, \xi^{\mathcal{A}})$ is a \emph{model with equality} (or \emph{normal model}) if $\sim$ is interpreted as literal identity on the domain $D_{\mathcal{A}}$:
+\[
+v^{(\mathcal{A}, \xi^{\mathcal{A}})}(t_1 \sim t_2) :=
+\begin{cases}
+1 & \text{if } v^{(\mathcal{A}, \xi^{\mathcal{A}})}(t_1) = v^{(\mathcal{A}, \xi^{\mathcal{A}})}(t_2), \\
+0 & \text{otherwise.}
+\end{cases}
+\]
+\end{defframe}
+
+A formula containing $\sim$ can be satisfiable in standard FOL (where $\sim$ is treated as an arbitrary uninterpreted binary relation) yet have no model with equality:
+\begin{itemize}
+    \item consider $\varphi_1 := P(t_1) \land \neg P(t_2) \land (t_1 \sim t_2)$
+
+        \subitem without equality, $\varphi_1$ is satisfied over $D_{\mathcal{A}} = \set{d_1, d_2}$ by setting $t_1^{\mathcal{A}} = d_1$, $t_2^{\mathcal{A}} = d_2$, $P^{\mathcal{A}} = \set{d_1}$, and ${\sim}^{\mathcal{A}} = \set{(d_1, d_2)}$
+
+        in any model with equality, $t_1 \sim t_2$ forces $t_1^{\mathcal{A}} = t_2^{\mathcal{A}}$, making $P(t_1)$ and $\neg P(t_2)$ contradictory.
+\end{itemize}
+
+To capture the semantic requirement of literal identity purely within standard FOL syntax, we can axiomatize both equivalence and substitutivity (Leibniz's law).
+
+\begin{defframe}{equality and congruence axioms}{}
+For a first-order language $\mathcal{L}$ containing $\sim$, the \emph{equality and congruence axioms} consist of:
+\begin{enumerate}
+    \item \textbf{reflexivity:} $\forall x\, (x \sim x)$
+    \item \textbf{symmetry:} $\forall x \forall y\, (x \sim y \to y \sim x)$
+    \item \textbf{transitivity:} $\forall x \forall y \forall z\, (x \sim y \land y \sim z \to x \sim z)$
+    \item \textbf{function congruence:} for each $n$-ary function symbol $f^n$ of $\mathcal{L}$,
+    \[
+    \forall x_1 \dots \forall x_n \forall y_1 \dots \forall y_n\, \bigl(x_1 \sim y_1 \land \dots \land x_n \sim y_n \to f^n(x_1, \dots, x_n) \sim f^n(y_1, \dots, y_n)\bigr)
+    \]
+    \item \textbf{predicate congruence:} for each $n$-ary predicate symbol $P^n$ of $\mathcal{L}$,
+    \[
+    \forall x_1 \dots \forall x_n \forall y_1 \dots \forall y_n\, \bigl(x_1 \sim y_1 \land \dots \land x_n \sim y_n \to (P^n(x_1, \dots, x_n) \to P^n(y_1, \dots, y_n))\bigr)
+    \]
+\end{enumerate}
+\end{defframe}
+
+\textcolor{gray}{(axioms (1) to (3) partition the domain into equivalence classes, and (4), (5) guarantee that elements in the same equivalence class are completely indistinguishable by any function or predicate in the language)}
+
+\begin{thmframe}{Eliminating equality via congruence axioms}{}
+Let $P$ be a first-order formula containing $\sim$. 
+
+The following are equivalent:
+\begin{enumerate}
+    \vspace{-0.5em}
+    \item $P$ is satisfiable by a model with equality;
+    \item $P \land (1) \land (2) \land (3) \land (4) \land (5)$ is satisfiable in standard FOL (where axioms (4) and (5) are instantiated for all function and predicate symbols occurring in $P$).
+\end{enumerate}
+\end{thmframe}
+
+
+\begin{proofframe}[title=Proof (not in the slides / not part of the course)]
+\noindent ($\Rightarrow$) Suppose $(\mathcal{A}, \xi^{\mathcal{A}})$ is a model with equality satisfying $P$. Because ${\sim}^{\mathcal{A}}$ is actual identity $=$ on $D_{\mathcal{A}}$, reflexivity, symmetry, and transitivity hold trivially, and substituting equal arguments into any function $f^{\mathcal{A}}$ or predicate $P^{\mathcal{A}}$ leaves its value unchanged. Thus $(\mathcal{A}, \xi^{\mathcal{A}})$ satisfies $P \land (1) \land (2) \land (3) \land (4) \land (5)$.
+
+\medskip
+\noindent ($\Leftarrow$) Suppose $(\mathcal{A}, \xi^{\mathcal{A}})$ is a standard FOL model of $P \land (1) \land (2) \land (3) \land (4) \land (5)$. By axioms (1)--(3), ${\sim}^{\mathcal{A}}$ is an equivalence relation on $D_{\mathcal{A}}$. For each $d \in D_{\mathcal{A}}$, denote its equivalence class by
+\[
+[d] := \set{d' \in D_{\mathcal{A}}}[(d, d') \in {\sim}^{\mathcal{A}}].
+\]
+Construct the \emph{quotient structure} $\mathcal{A}/{\sim}^{\mathcal{A}}$ over the quotient domain $D_{\mathcal{A}/{\sim}} := \set{[d]}[d \in D_{\mathcal{A}}]$ by setting:
+\begin{itemize}
+    \item $c^{\mathcal{A}/{\sim}} := [c^{\mathcal{A}}]$ for every constant $c$;
+    \item $f^{\mathcal{A}/{\sim}}([d_1], \dots, [d_n]) := [f^{\mathcal{A}}(d_1, \dots, d_n)]$ for every $n$-ary function symbol $f^n$;
+    \item $([d_1], \dots, [d_n]) \in P^{\mathcal{A}/{\sim}} \iff (d_1, \dots, d_n) \in P^{\mathcal{A}}$ for every $n$-ary predicate symbol $P^n$;
+    \item $\xi^{\mathcal{A}/{\sim}}(x) := [\xi^{\mathcal{A}}(x)]$ for every variable $x$.
+\end{itemize}
+Axioms (4) and (5) ensure that $f^{\mathcal{A}/{\sim}}$ and $P^{\mathcal{A}/{\sim}}$ are well-defined \textcolor{gray}{(independent of the choice of representatives $d_1, \dots, d_n$)}. 
+
+By structural induction on terms and formulae, every formula holds in $(\mathcal{A}/{\sim}^{\mathcal{A}}, \xi^{\mathcal{A}/{\sim}})$ if and only if it holds in $(\mathcal{A}, \xi^{\mathcal{A}})$. Moreover, $[d_1] \sim^{\mathcal{A}/{\sim}} [d_2] \iff (d_1, d_2) \in {\sim}^{\mathcal{A}} \iff [d_1] = [d_2]$, so $(\mathcal{A}/{\sim}^{\mathcal{A}}, \xi^{\mathcal{A}/{\sim}})$ is a model with equality satisfying $P$.
+\begin{center}
+\begin{tikzpicture}[>=Stealth, every node/.style={font=\small}]
+    \draw[rounded corners] (0,0) rectangle (3.6,2.8);
+    \node[above] at (1.8,2.8) {standard model $\mathcal{A}$};
+    \draw[dashed] (0.3,1.5) rectangle (3.3,2.5);
+    \node[circle, draw, inner sep=1.5pt] (d1) at (1.0,2.0) {$d_1$};
+    \node[circle, draw, inner sep=1.5pt] (d2) at (2.6,2.0) {$d_2$};
+    \draw[<->] (d1) -- node[above] {$\sim^{\mathcal{A}}$} (d2);
+
+    \draw[dashed] (0.3,0.3) rectangle (3.3,1.2);
+    \node[circle, draw, inner sep=1.5pt] (d3) at (1.8,0.75) {$d_3$};
+
+    \draw[->, thick] (3.9,1.4) -- node[above] {$\pi(d) = [d]$} (5.7,1.4);
+
+    \draw[rounded corners] (6.0,0) rectangle (9.6,2.8);
+    \node[above] at (7.8,2.8) {quotient model $\mathcal{A}/{\sim}^{\mathcal{A}}$};
+    \node[circle, draw, inner sep=2pt] (c1) at (7.8,2.0) {$[d_1]$};
+    \node[circle, draw, inner sep=2pt] (c3) at (7.8,0.75) {$[d_3]$};
+    \node[right=0.2cm of c1, font=\footnotesize] {$\sim$ is $=$};
+\end{tikzpicture}
+\end{center}
+\end{proofframe}
+
+\subsection{Formalizing structures with equality}
+(we replace the tilde symbol $\sim$ with the standard equality predicate $=$)
+
+Once equality is available in first-order logic, we can specify abstract data types and algebraic structures through equational and relational axioms.
+
+\begin{gframe}{Stacks}
+Over a signature consisting of a constant $\mathrm{nil}$ (the empty stack), a binary function $\mathrm{push}(s, a)$ (pushing element $a$ onto stack $s$), a unary function $\mathrm{top}(s)$ (returning the top element of $s$), and a unary function $\mathrm{pop}(s)$ (removing the top element of $s$), a \emph{stack} is axiomatized by:
+\begin{enumerate}
+    \item $\forall x \forall y\, \bigl(\mathrm{top}(\mathrm{push}(x, y)) = y\bigr)$
+    \item $\forall x \forall y\, \bigl(\mathrm{pop}(\mathrm{push}(x, y)) = x\bigr)$
+    \item $\forall x\, \bigl(\mathrm{push}(\mathrm{pop}(x), \mathrm{top}(x)) = x\bigr)$
+\end{enumerate}
+\end{gframe}
+
+\begin{gframe}{Groups}
+Over a constant $e$ (identity element), a unary inverse function $(\cdot)^{-1}$, and a binary operation $\circ$:
+    \begin{enumerate}
+        \item associativity: $\forall x \forall y \forall z\, \bigl((x \circ y) \circ z = x \circ (y \circ z)\bigr)$
+        \item identity: $\forall x\, \bigl((x \circ e = x) \land (e \circ x = x)\bigr)$
+        \item inverse: $\forall x\, \bigl((x \circ x^{-1} = e) \land (x^{-1} \circ x = e)\bigr)$
+    \end{enumerate}
+\end{gframe}
+
+\begin{gframe}{Graphs}
+We interpret the domain $D_{\mathcal{A}}$ as the set of vertices and introduce a binary edge predicate $E(x, y)$:
+    \begin{itemize}
+        \item (non-simple) directed graphs: require no extra axioms, every binary relation $E^{\mathcal{A}} \subseteq D_{\mathcal{A}} \times D_{\mathcal{A}}$ forms a valid directed graph.
+        \item simple undirected graphs require irreflexivity (no self-loops) and symmetry (undirected edges):
+        \[
+        \forall x\, \neg E(x, x) \quad \text{and} \quad \forall x \forall y\, \bigl(E(x, y) \to E(y, x)\bigr).
+        \]
+    \end{itemize}
+\end{gframe}
+
+
+\section{Expressive power and limits of first-order logic}
+
+Having added equality to first-order logic, we can ask ourselves which structural properties of interpretations can be captured by a single first-order formula.
+
+\begin{defframe}{First-order definability (expressibility)}{}
+Let $\mathcal{R}$ be a property of interpretations. We say that $\mathcal{R}$ is \emph{first-order definable} (or \emph{expressible in FOL}) if there exists a well-formed formula $P$ such that for every interpretation $(\mathcal{A}, \xi^{\mathcal{A}})$:
+\[
+(\mathcal{A}, \xi^{\mathcal{A}}) \models P \iff \mathcal{R} \text{ holds in } (\mathcal{A}, \xi^{\mathcal{A}}).
+\]
+\end{defframe}
+
+\textcolor{gray}{(to define $\mathcal{R}$, the formula $P$ must be satisfied in \emph{all} models having property $\mathcal{R}$ and in \emph{no} models lacking property $\mathcal{R}$)}
+
+\subsection{Positive and partial definability results}
+Some properties are fully definable:
+
+\begin{itemize}
+    \item \textit{\underline{having at least $n$ elements:}}
+
+        for any $n \ge 1$, define the sentence $\exists^{\ge n}$ by
+    \[
+    \exists^{\ge n} := \exists x_1 \dots \exists x_n \bigwedge_{1 \le i \neq j \le n} \neg(x_i = x_j)
+    \]
+     
+\item \textit{\underline{having exactly $n$ elements:}} 
+    \[
+    P_n := \exists y_1 \dots \exists y_n \forall x \left[\bigwedge_{1 \le i \neq j \le n} \neg(y_i = y_j) \land \bigvee_{1 \le i \le n} (y_i = x)\right].
+    \]
+\end{itemize}
+
+While some are just partially definable!
+
+\begin{itemize}
+    \item \textit{\underline{having infinite domains:}} 
+    \[
+    P^{<} := \forall x\, P(x, f(x)) \land \forall y\, \neg P(y, y) \land \forall u \forall v \forall w\, \bigl((P(u, v) \land P(v, w)) \to P(u, w)\bigr).
+    \]
+    is such that every model of $P^{<}$ has an infinite domain ($(\mathcal{A}, \xi^{\mathcal{A}}) \models P^{<} \implies |D_{\mathcal{A}}| = \infty$). 
+
+    However, $P^{<}$ does not hold in every infinite structure \textcolor{gray}{(for instance, an infinite domain with $P^{\mathcal{A}} = \emptyset$ falsifies $P^{<}$)}, so this is only a partial characterization.
+\end{itemize}
+
+\subsection{Compactness Theorem and negative definability results}
+
+One very interesting property is reachability.
+
+Hardware and software transition systems are often modeled as directed graphs, i.e., interpretations $\mathcal{A}$ of a binary edge predicate $R$ over a domain of states $D_{\mathcal{A}}$.
+
+This means that expressing reachability could be very useful in areas like formal verification.
+
+\begin{gframe}{Finite reachability in directed graphs}
+Consider the state space $D_{\mathcal{A}} = \set{s_0, s_1, s_2, s_3}$ with transition relation
+\[
+R^{\mathcal{A}} = \set{(s_0, s_1), (s_1, s_0), (s_1, s_1), (s_1, s_2), (s_2, s_0), (s_3, s_0), (s_3, s_2)}.
+\]
+\begin{center}
+\begin{tikzpicture}[>=Stealth, node distance=2.4cm, every node/.style={font=\small}]
+    \node[circle, draw, minimum size=7.5mm] (s0) {$s_0$};
+    \node[circle, draw, minimum size=7.5mm, right of=s0] (s1) {$s_1$};
+    \node[circle, draw, minimum size=7.5mm, below of=s1] (s2) {$s_2$};
+    \node[circle, draw, minimum size=7.5mm, below of=s0] (s3) {$s_3$};
+
+    \draw[->, bend left=20] (s0) to (s1);
+    \draw[->, bend left=20] (s1) to (s0);
+    \draw[->, loop above, distance=7mm] (s1) to (s1);
+    \draw[->] (s1) -- (s2);
+    \draw[->] (s2) -- (s0);
+    \draw[->] (s3) -- (s0);
+    \draw[->] (s3) -- (s2);
+\end{tikzpicture}
+\end{center}
+The \emph{reachability problem} asks whether there exists a finite directed $R$-path from node $u$ to node $v$. 
+
+Attempting to write this directly as
+\[
+(u = v) \lor R(u, v) \lor \exists x_1\, \bigl(R(u, x_1) \land R(x_1, v)\bigr) \lor \exists x_1 \exists x_2\, \bigl(R(u, x_1) \land R(x_1, x_2) \land R(x_2, v)\bigr) \lor \cdots
+\]
+fails because well-formed formulae in FOL must have finite length.
+\end{gframe}
+
+To prove that no finite FOL formula can express reachability or finiteness, we use the compactness theorem.
+
+\begin{thmframe}{Compactness Theorem}{}
+Let $\Gamma$ be a (possibly infinite) set of first-order well-formed formulae:
+\begin{enumerate}
+    \vspace{-0.5em}
+    \item $\Gamma$ is satisfiable if and only if every finite subset $\Delta \subseteq \Gamma$ is satisfiable
+    \item $\Gamma$ is unsatisfiable if and only if there exists a finite subset $\Delta \subseteq \Gamma$ that is unsatisfiable
+\end{enumerate}
+\end{thmframe}
+
+\textcolor{gray}{(any contradiction derivable from an infinite set of axioms can only use finitely many formulae in a finite proof; compactness turns this finitary nature of FOL syntax into a tool for constructing non-standard models)}
+
+\begin{thmframe}{Undefinability of graph reachability}{}
+There is no first-order formula $P(u, v)$ over a binary predicate $R$ such that for every directed graph $(\mathcal{A}, \xi^{\mathcal{A}})$, $(\mathcal{A}, \xi^{\mathcal{A}}) \models P(u, v)$ if and only if there is a finite $R$-path from $\xi^{\mathcal{A}}(u)$ to $\xi^{\mathcal{A}}(v)$.
+\end{thmframe}
+
+\begin{proofframe}
+Suppose for contradiction that such a formula $P(u, v)$ exists. 
+
+For each $n \ge 0$, write $P_n(u, v)$ for the formula asserting that there is a directed path of length $n$ from $u$ to $v$:
+\begin{align*}
+    P_0(u, v) &:= (u = v)  \\
+    P_n(u, v) &:= \exists x_1 \dots \exists x_{n-1}\, \bigl(R(u, x_1) \land \dots \land R(x_{n-1}, v)\bigr) \;\; (n > 1)
+\end{align*}
+
+Consider the infinite set of formulae
+\[
+\Gamma := \set{\neg P_n(u, v)}[n \ge 0] \cup \set{P(u, v)}
+\]
+\textcolor{gray}{(we say "there is no path of len $n$" for all $n$s, and also "there is a finite path")}.
+
+Let $\Gamma' \subseteq \Gamma$ be any finite subset. Since $\Gamma'$ contains only finitely many negated formulae $\neg P_n(u, v)$, let $k$ be the largest path length forbidden in $\Gamma'$ (or $k = 0$ if none appear).
+
+A simple directed chain of length $k + 1$ from $u$ to $v$,
+\[
+u = a_0 \to a_1 \to \dots \to a_{k+1} = v,
+\]
+contains a finite path from $u$ to $v$ (so $P(u, v)$ holds) while avoiding all path lengths $\le k$ (so every $\neg P_n(u, v) \in \Gamma'$ holds). So, every finite subset $\Gamma' \subseteq \Gamma$ is satisfiable.
+
+By the compactness theorem, the entire set $\Gamma$ is satisfiable in some graph $(\mathcal{A}, \xi^{\mathcal{A}})$. 
+
+Because $(\mathcal{A}, \xi^{\mathcal{A}}) \models P(u, v)$, there must exist a finite path of some length $m \in \N$ from $\xi^{\mathcal{A}}(u)$ to $\xi^{\mathcal{A}}(v)$, meaning $(\mathcal{A}, \xi^{\mathcal{A}}) \models P_m(u, v)$. Yet $\neg P_m(u, v) \in \Gamma$ forces $(\mathcal{A}, \xi^{\mathcal{A}}) \models \neg P_m(u, v)$. Contradiction.
+
+\textcolor{gray}{(essentially, since every finite subset has a finite number of formulae, it also has a $k+1$-long path - but then, since every finite subset is satisfiable, the entire set is also satisfiable, which is contradictory (because we're saying that there is no path of length $n$ for all $n$s, but also that there is a finite path, which must have a length))}
+\end{proofframe}
+
+\begin{thmframe}{Undefinability of finite satisfiability (overspill argument)}{}
+There is no first-order formula $P$ that is satisfiable in all and only interpretations with a finite domain.
+\end{thmframe}
+
+\begin{proofframe}[title=Proof (ORAL EXAM)]
+Suppose for contradiction that such a formula $P$ exists. Using the exact-cardinality sentences $P_n$ ("the domain has size $n$"), define the infinite set of formulae
+\[
+\Gamma := \set{\neg P_n}[n \ge 1] \cup \set{P}.
+\]
+Let $\Gamma' \subseteq \Gamma$ be any finite subset, containing at most $\neg P_{n_1}, \dots, \neg P_{n_k}$.
+
+Choose $M := \max\set{n_1, \dots, n_k} + 1$ (or $M := 1$ if none appear). 
+
+Any interpretation $(\mathcal{B}, \xi^{\mathcal{B}})$ whose domain has finite size $|D_{\mathcal{B}}| = M$ satisfies $P$ (by assumption, since $D_{\mathcal{B}}$ is finite) and satisfies $\neg P_{n_i}$ for each $i$ (since $M \neq n_i$). Thus every finite subset $\Gamma' \subseteq \Gamma$ is satisfiable.
+
+By the compactness theorem, $\Gamma$ is satisfiable in some interpretation $(\mathcal{A}, \xi^{\mathcal{A}})$. 
+However, because $(\mathcal{A}, \xi^{\mathcal{A}}) \models \neg P_n$ for every $n \ge 1$, the domain $D_{\mathcal{A}}$ cannot have any finite cardinality $n$, so $D_{\mathcal{A}}$ must be infinite. This contradicts the assumption that $P \in \Gamma$ is satisfied only in finite models.
+\end{proofframe}
+
+
+This means that neither "all finite models" nor "all infinite models" is fully definable in FOL. If a formula $Q$ were satisfied in all and only infinite models, then its negation $\neg Q$ would be satisfied in all and only finite models, contradicting the theorem above.
+
+\subsection{Löwenheim--Skolem Theorem}
+
+Even when a set of formulae is satisfied in an infinite domain, FOL cannot prevent its models from blowing up to arbitrarily large uncountable cardinalities.
+
+\begin{thmframe}{Upward Löwenheim--Skolem}{}
+Let $\Gamma$ be a set of first-order well-formed formulae. If $\Gamma$ has an infinite model, then $\Gamma$ has an uncountable model (i.e., $\Gamma$ is uncountably satisfiable).
+\end{thmframe}
+
+\begin{proofframe}[title=Proof (ORAL EXAM)]
+Let $(\mathcal{A}, \xi^{\mathcal{A}})$ be an infinite model of $\Gamma$, and let $\mathcal{L}$ be the set of constant symbols occurring in $\Gamma$.
+
+Choose an uncountable set $\mathcal{C}$ of fresh constant symbols disjoint from $\mathcal{L}$ ($\mathcal{L} \cap \mathcal{C} = \emptyset$), and define
+\[
+\Gamma' := \Gamma \cup \set{\neg(c_i = c_j)}[c_i, c_j \in \mathcal{C},\; i \neq j].
+\]
+Consider any finite subset $\Delta \subseteq \Gamma'$. Only finitely many fresh constants $c_1, \dots, c_n \in \mathcal{C}$ appear in $\Delta$. Because $D_{\mathcal{A}}$ is infinite, we can pick $n$ pairwise distinct elements $d_1, \dots, d_n \in D_{\mathcal{A}}$ and expand $(\mathcal{A}, \xi^{\mathcal{A}})$ by setting $c_k^{\mathcal{A}} := d_k$ for $1 \le k \le n$. This expanded interpretation satisfies $\Gamma$ as well as all inequalities $\neg(c_i = c_j)$ in $\Delta$. Hence every finite subset $\Delta \subseteq \Gamma'$ is satisfiable.
+
+By the compactness theorem, $\Gamma'$ has a model $(\mathcal{B}, \xi^{\mathcal{B}})$. Since $(\mathcal{B}, \xi^{\mathcal{B}}) \models \neg(c_i = c_j)$ for all distinct $c_i, c_j \in \mathcal{C}$, the interpretations $c_i^{\mathcal{B}} \in D_{\mathcal{B}}$ must be pairwise distinct. Therefore $|D_{\mathcal{B}}| \ge |\mathcal{C}|$, so $D_{\mathcal{B}}$ is uncountable, and restricting $(\mathcal{B}, \xi^{\mathcal{B}})$ to the original signature yields an uncountable model of $\Gamma$.
+\end{proofframe}
+
+\begin{gframe}{More from my BSc course} 
+There are some deeper results in model theory not covered in this course:
+\begin{itemize}
+    \item for a countable language, compactness can be proved by enumerating all formulae $A_1, A_2, \dots$ and building an increasing chain $T_0 \subseteq T_1 \subseteq \dots$ via finite-satisfiability ($\texttt{FINSAT}$) extendability. 
+
+        However, adding an uncountable set $\mathcal{C}$ of fresh constants makes $\mathcal{L} \cup \mathcal{C}$ uncountable, so its formulae cannot be listed over $\N$. Compactness still applies because in arbitrary cardinalities it is proved using \emph{Zorn's lemma}: the family
+    \[
+    \mathcal{F} := \set{\hat{T}}[T \subseteq \hat{T} \text{ and } \hat{T} \in \texttt{FINSAT}]
+    \]
+    ordered by $\subseteq$ contains the union of every chain $\mathcal{C}' \subseteq \mathcal{F}$ \textcolor{gray}{(any finite subset of $\bigcup \mathcal{C}'$ lies inside a single member of the chain, so it remains satisfiable)}, yielding a maximal $\texttt{FINSAT}$ extension $T^*$ that decides every formula. Via Gödel's completeness theorem, this reflects the finitary nature of proofs: any derivation of $\bot$ is a finite sequence of formulae and can only use finitely many axioms from $\Gamma'$.
+
+\item upward Löwenheim--Skolem blows infinite models up to arbitrary uncountable sizes.
+
+    There is a dual for it: \textbf{Downward Löwenheim--Skolem} shrinks them: if $\mathcal{B}$ is an infinite structure over a \emph{countable} language $\mathcal{L}$ and $X \subseteq D_{\mathcal{B}}$ is countable, there exists a countable elementary substructure $\mathcal{A} \preceq \mathcal{B}$ with $X \subseteq D_{\mathcal{A}}$ (hence $\mathcal{A} \equiv \mathcal{B}$).
+    \begin{itemize}
+        \item \emph{construction via Skolem hulls:} set $X_0 := X$ (including all constant interpretations $c^{\mathcal{B}}$) and inductively define $X_{n+1}$ by closing $X_n$ under \emph{Skolem functions} $f_{F, y}$ that pick a witness $b \in D_{\mathcal{B}}$ whenever $\mathcal{B} \models \exists y\, F(\vec{a}, y)$ for parameters $\vec{a} \in X_n^k$. Taking $D_{\mathcal{A}} := \bigcup_{n \in \N} X_n$ yields a countable domain because $\mathcal{L}$ has only countably many formulae.
+        \item \emph{Tarski--Vaught witness criterion:} any substructure $\mathcal{A} \subseteq \mathcal{B}$ that contains a witness $a \in D_{\mathcal{A}}$ for every existential formula $\exists y\, F(\vec{a}, y)$ satisfied in $\mathcal{B}$ (with $\vec{a} \in D_{\mathcal{A}}^k$) is automatically an elementary substructure $\mathcal{A} \preceq \mathcal{B}$.
+    \end{itemize}
+
+    \item this has some consequences for $\R$, set theory, and Peano arithmetic:
+    \begin{itemize}
+        \item \emph{no FOL characterization of $\R$:} over a countable language, no set of FOL formulae can have $\R$ as its only model up to isomorphism, because downward Löwenheim--Skolem guarantees a countable model elementarily equivalent to $\R$
+        \item \emph{non-standard models of Peano arithmetic (PA):} adding a fresh constant $c$ and the infinite axiom family $\set{\overline{n} < c}[n \in \N]$ (where $\overline{n} := 1 + \dots + 1$) to $\mathrm{PA}$ is finitely satisfiable in $\N$. By compactness, $\mathrm{PA}$ has a model containing an "infinite" non-standard element $c^{\mathcal{A}}$ greater than every standard natural number (surrounded by copies of $\Z$); downward Löwenheim--Skolem then yields a \emph{countable} model of $\mathrm{PA}$ not isomorphic to $(\N, I)$
+    \end{itemize}
+\end{itemize}
+\end{gframe}
+
+
+\begin{thmframe}{Undefinability of countably infinite satisfiability}{}
+There is no first-order formula $P$ that is satisfiable in all and only interpretations with a countably infinite domain.
+\end{thmframe}
+
+\begin{proofframe}
+Suppose for contradiction that such a formula $P$ exists. Since $P$ holds in a countably infinite interpretation $(\mathcal{A}, \xi^{\mathcal{A}})$, $P$ possesses an infinite model. By the upward Löwenheim--Skolem theorem, $P$ must therefore also possess an uncountable model $(\mathcal{B}, \xi^{\mathcal{B}})$, contradicting the assumption that $P$ is satisfied only in countably infinite models.
+\end{proofframe}
+
+
+\begin{table}[htbp]
+\centering
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\linewidth}{@{}
+    >{\hsize=0.66\hsize\RaggedRight\arraybackslash}X
+    c
+    >{\hsize=1.34\hsize\RaggedRight\arraybackslash}X
+@{}}
+\toprule
+\textbf{model property $\mathcal{R}$} & \textbf{FOL-definable?} & \textbf{witness formula / theorem that disproves it} \\
+\midrule
+at least $n$ elements ($|D_{\mathcal{A}}| \ge n$) & yes & $\exists^{\ge n} := \exists x_1 \dots \exists x_n \bigwedge_{i \neq j} \neg(x_i = x_j)$ \\
+exact $n$ elements ($|D_{\mathcal{A}}| = n$) & yes & $P_n := \exists y_1 \dots \exists y_n \forall x\, \bigl[\bigwedge_{i \neq j} \neg(y_i = y_j) \land \bigvee_i (y_i = x)\bigr]$ \\
+infinite domain (only infinite models) & partial & $P^{<}$ holds only in infinite models, not all infinite models \\
+\midrule
+all and only finite domains & no & compactness theorem (overspill argument) \\
+finite graph reachability ($u \to^* v$) & no & compactness theorem (unbounded path length) \\
+all and only countably infinite domains & no & upward Löwenheim--Skolem theorem \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{cframe}{ColorLemma}{Proving a property $\mathcal{R}$ is not FOL-definable}
+To show that no WFF $P$ defines a property $\mathcal{R}$:
+\begin{enumerate}
+    \vspace{-0.5em}
+    \item suppose for contradiction that $P$ holds in all and only models satisfying $\mathcal{R}$.
+    \item choose the right tool!!
+    \begin{itemize}
+        \item if $\mathcal{R}$ requires a finite bound that can grow arbitrarily large (e.g., finite domain size or finite path length), construct $\Gamma := \set{P} \cup \set{\neg \varphi_n}[n \ge 1]$, where $\varphi_n$ expresses the bound $n$
+        \item if $\mathcal{R}$ restricts infinite cardinalities (e.g., countably infinite domains), apply the upward Löwenheim--Skolem theorem directly to obtain an uncountable model of $P$
+    \end{itemize}
+    \item for compactness proofs, show that every finite subset $\Gamma' \subseteq \Gamma$ is satisfied by choosing a sufficiently large finite parameter $M$ exceeding all indices appearing in $\Gamma'$
+    \subitem + apply compactness to obtain a model of all of $\Gamma$, and show that it violates $\mathcal{R}$ despite satisfying $P$
+\end{enumerate}
+\end{cframe}
+
 
 
 \end{document}
