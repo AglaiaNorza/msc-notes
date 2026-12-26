@@ -1563,4 +1563,122 @@ To show that no WFF $P$ defines a property $\mathcal{R}$:
 
 
 
+
+\section{Existance of non-computable functions}
+
+
+
+\chapter{Computability Theory}
+
+Computability theory studies which problems can be solved by a computer, and proves the limits on what algorithms can do (even with unbounded time and memory).
+
+\section{Existence of non-computable functions}
+
+As long as we only want to show that a problem \emph{is} solvable, an informal description of an algorithm is usually enough.  
+
+Things change when we want to show that a function is \emph{not} computable: we need a rigorous definition of what an algorithm is allowed to do \textcolor{gray}{(otherwise, everything is computable with an oracle that just knows the answers)}.
+
+\begin{defframe}{Algorithm (effective procedure)}{}
+An \emph{algorithm} is a sequence of instructions satisfying:
+\begin{itemize}
+    \item finite length, taken from a finite instruction set of bounded complexity \textcolor{gray}{(each single instruction can only access a finite amount of memory)}
+    \item executed in discrete, deterministic steps by a computing agent with memory
+    \item no limit on input size or total memory available \textcolor{gray}{(so computability doesn't depend on hardware limits)}
+    \item computations either terminate after a finite (unbounded) number of steps, or run forever without returning a result
+\end{itemize}
+A function $f$ is \emph{computable} \textbf{if there exists an algorithm that computes it}.
+\end{defframe}
+
+\begin{gframe}{small refresher}
+Over the natural numbers $\N = \set{0, 1, 2, \dots}$:
+\begin{itemize}
+    \item a \emph{partial function} $f : A \to B$ might be undefined on some inputs. We write $f(a){\downarrow}$ if $a \in \mathrm{dom}(f)$ (converges/halts) and $f(a){\uparrow}$ if $a \notin \mathrm{dom}(f)$ (diverges/runs forever). $f$ is \emph{total} if $\mathrm{dom}(f) = A$.
+    \item $|A| \le |B|$ if there is an injection $A \to B$ (equivalently, a surjection $B \to A$);
+    \subitem in particular, $A \subseteq B \implies |A| \le |B|$
+    \item $A$ is \emph{countable} if $|A| \le |\N|$ \textcolor{gray}{(we can list its elements as $f(0), f(1), f(2), \dots$)}.
+    \item if $A, B$ are countable, then $A \times B$ is countable \textcolor{gray}{(arrange pairs in a grid and traverse along diagonals)}; a countable union of countable sets is also countable.
+\end{itemize}
+\end{gframe}
+
+The intuition behind the existence of non-computable functions is that we compare all possible programs with all possible functions, and find that there aren't enough programs to express the functions.
+
+We fix a computational model that satisfies our requirements, and consider three sets:
+\begin{itemize}
+    \item $\mathcal{F} := \set{f}[f : \N \to \N]$ - every possible unary (partial) function on $\N$
+    \item $\mathcal{A}$ - every valid algorithm in our computational model
+    \item $\mathcal{F}_{\mathcal{A}} := \set{f_A}[A \in \mathcal{A}]$ - the functions computed by some algorithm in $\mathcal{A}$ \textcolor{gray}{(the computable functions)}
+\end{itemize}
+Trivially $\mathcal{F}_{\mathcal{A}} \subseteq \mathcal{F}$, since every computable function is still a function.
+
+\begin{thmframe}{Existence of non-computable functions}{}
+The inclusion is strict: $\mathcal{F}_{\mathcal{A}} \subsetneq \mathcal{F}$. 
+
+More precisely,
+\[
+|\mathcal{F}_{\mathcal{A}}| \le |\N| < |\mathcal{F}|,
+\]
+and the set of non-computable functions $\mathcal{F} \setminus \mathcal{F}_{\mathcal{A}}$ is uncountable \textcolor{gray}{(there are more non-computable functions than computable ones)}.
+\end{thmframe}
+
+\begin{proofframe}
+We sandwich $|\N|$ between $|\mathcal{F}_{\mathcal{A}}|$ and $|\mathcal{F}|$ via ($\subseteq$) (which turn into size inequalities ($\le$)).
+
+\medskip
+\noindent \textbf{1.) the computable side is small ($|\mathcal{F}_{\mathcal{A}}| \le |\N|$):}
+\begin{itemize}
+    \item every algorithm is a finite sequence of instructions from a finite instruction set $I$. 
+
+        With $I^n$ all sequences of length $n$, we have
+    \[
+    \mathcal{A} \subseteq \bigcup_{n \in \N} I^n.
+    \]
+    Each $I^n$ is finite (hence countable), and a countable union of countable sets is countable, so 
+    $$|\mathcal{A}| \le \bigl|\bigcup_{n \in \N} I^n\bigr| \le |\N|$$
+\textcolor{gray}{(we can list all valid programs ordered by length)}
+    \item the map $A \mapsto f_A$ sends each algorithm to the function it computes and is surjective onto $\mathcal{F}_{\mathcal{A}}$ \textcolor{gray}{(many different algorithms can compute the same function, like \texttt{x+x} and \texttt{2*x}, so this collapses duplicates)}. 
+        
+        Therefore,
+    \[
+    |\mathcal{F}_{\mathcal{A}}| \le |\mathcal{A}| \le |\N|.
+    \]
+\end{itemize}
+
+\medskip
+\noindent \textbf{2.) the ``all functions'' side isn't ($|\mathcal{F}| > |\N|$):}
+
+We can focus on the smaller subset of \emph{total} functions $\mathcal{T} := \set{f \in \mathcal{F}}[\mathrm{dom}(f) = \N] \subseteq \mathcal{F}$ \textcolor{gray}{(if even $\mathcal{T}$ is too big to list, then $\mathcal{F}$ must be too)}
+
+Assume for contradiction that $\mathcal{T}$ is countable. We can list every total function as $f_0, f_1, f_2, \dots$ and put their values in a table:
+\begin{center}
+\begin{tabular}{c|cccc}
+ & $0$ & $1$ & $2$ & $\cdots$ \\
+\hline
+$f_0$ & $\mathbf{f_0(0)}$ & $f_0(1)$ & $f_0(2)$ & $\cdots$ \\
+$f_1$ & $f_1(0)$ & $\mathbf{f_1(1)}$ & $f_1(2)$ & $\cdots$ \\
+$f_2$ & $f_2(0)$ & $f_2(1)$ & $\mathbf{f_2(2)}$ & $\cdots$ \\
+$\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ & $\ddots$
+\end{tabular}
+\end{center}
+Now define a new function $d : \N \to \N$ by walking down the diagonal and changing every entry:
+\[
+d(n) := f_n(n) + 1.
+\]
+\begin{itemize}
+    \item $d$ is total by construction \textcolor{gray}{(so $d \in \mathcal{T}$ and must appear somewhere in our list)}.
+    \item for every $n \in \N$, $d(n) = f_n(n) + 1 \neq f_n(n)$, so $d \neq f_n$ for all $n$ ($d$ disagrees with $f_{n}$ for all $n$)
+\end{itemize}
+This contradicts the fact that all total functions were listed.
+
+Thus $|\mathcal{T}| > |\N|$, and since $\mathcal{T} \subseteq \mathcal{F}$, we get $|\mathcal{F}| \ge |\mathcal{T}| > |\N|$.
+
+\medskip
+\noindent \textbf{conclusion:}
+
+combining both parts gives $|\mathcal{F}_{\mathcal{A}}| \le |\N| < |\mathcal{F}|$, so $\mathcal{F}_{\mathcal{A}} \subsetneq \mathcal{F}$.
+
+Moreover, $|\mathcal{F} \setminus \mathcal{F}_{\mathcal{A}}| > |\N|$: if the non-computable functions were countable, then $\mathcal{F} = \mathcal{F}_{\mathcal{A}} \cup (\mathcal{F} \setminus \mathcal{F}_{\mathcal{A}})$ would be a union of two countable sets, hence countable.
+\end{proofframe}
+
+\textcolor{gray}{(Cantor diagonalization in one line: given any countable list $x_0, x_1, x_2, \dots$, build a new object $x$ of the same kind by making $x$ disagree with $x_n$ on $n$;)}
+
 \end{document}
