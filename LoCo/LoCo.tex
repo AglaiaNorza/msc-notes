@@ -1579,6 +1579,7 @@ As long as we only want to show that a problem \emph{is} solvable, an informal d
 Things change when we want to show that a function is \emph{not} computable: we need a rigorous definition of what an algorithm is allowed to do \textcolor{gray}{(otherwise, everything is computable with an oracle that just knows the answers)}.
 
 \begin{defframe}{Algorithm (effective procedure)}{}
+    \label{def:algo}
 An \emph{algorithm} is a sequence of instructions satisfying:
 \begin{itemize}
     \item finite length, taken from a finite instruction set of bounded complexity \textcolor{gray}{(each single instruction can only access a finite amount of memory)}
@@ -1680,5 +1681,384 @@ Moreover, $|\mathcal{F} \setminus \mathcal{F}_{\mathcal{A}}| > |\N|$: if the non
 \end{proofframe}
 
 \textcolor{gray}{(Cantor diagonalization in one line: given any countable list $x_0, x_1, x_2, \dots$, build a new object $x$ of the same kind by making $x$ disagree with $x_n$ on $n$;)}
+
+
+\begin{thmframe}{Proposition: Uncountability of the powerset}{}
+$$
+|\N| < |2^{\N}|.
+$$
+\textcolor{gray}{(Cantor's general idea: for any set $X$, the powerset $2^X$ is always strictly bigger than $X$; here we prove it for $X = \N$)}
+\end{thmframe}
+
+\begin{proofframe}
+Assume for contradiction that $|2^{\N}| \le |\N|$, i.e.\ that $2^{\N}$ is countable. Then there exists an enumeration
+$$
+X_0, X_1, X_2, \dots
+$$
+of all subsets of $\N$. Arrange membership information in a table \textcolor{gray}{(entry $(X_i, j)$ tells whether $j \in X_i$)}:
+\begin{center}
+\begin{tabular}{c|cccc}
+ & $0$ & $1$ & $2$ & $\cdots$ \\
+\hline
+$X_0$ & \textbf{NO} & $?$ & $?$ & $\cdots$ \\
+$X_1$ & $?$ & \textbf{YES} & $?$ & $\cdots$ \\
+$X_2$ & $?$ & $?$ & \textbf{NO} & $\cdots$ \\
+$\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ & $\ddots$
+\end{tabular}
+\end{center}
+Define the complement to the diagonal:
+$$
+\overline{D} := \set{i \in \N}[i \notin X_i].
+$$
+\textcolor{gray}{(in the example table above, we flip every bold diagonal entry: $0 \in \overline{D}$, $1 \notin \overline{D}$, $2 \in \overline{D}$, \dots)}
+
+Since $\overline{D} \subseteq \N$, we have $\overline{D} \in 2^{\N}$, so $\overline{D}$ must appear somewhere in our list: $\overline{D} = X_k$ for some $k \in \N$. However, checking whether $k \in \overline{D}$ leads to a contradiction in both cases:
+\begin{itemize}
+    \item if $k \in \overline{D}$, then by definition of $\overline{D}$ we get $k \notin X_k = \overline{D}$, contradiction
+    \item if $k \notin \overline{D}$, then by definition of $\overline{D}$ we get $k \in X_k = \overline{D}$, contradiction
+\end{itemize}
+Hence $2^{\N}$ cannot be countable, and therefore $|\N| < |2^{\N}|$. \textcolor{gray}{(note that $|\N| \le |2^{\N}|$ trivially holds via $n \mapsto \set{n}$)}
+\end{proofframe}
+
+
+\section{Church--Turing Thesis}
+
+A \emph{model of computation} is a set of formal rules to describe algorithms. Around the same time (1936), Church introduced the $\lambda$-calculus and Turing introduced Turing machines. Turing showed that these two very different models compute the exact same class of functions, leading to:
+
+\begin{defframe}{Church--Turing Thesis}{}
+Every algorithm \textcolor{gray}{(in the intuitive sense of Section 1)} can be realised as a Turing machine.
+\end{defframe}
+
+(This is a \emph{thesis}, as we cannot formally prove that an intuitive concept equals a mathematical definition).
+
+\section{Enumeration of Computable Functions}
+
+To avoid tying every proof to a specific model, we can abstract away machine details by assigning every computable function a number (its \emph{index}):
+$$
+\Phi_0, \Phi_1, \Phi_2, \dots
+$$
+From now on we only work with these indices.
+
+\begin{gframe}{notation}
+\begin{itemize}
+    \item $\Phi_i^n$ denotes the $i$-th computable function with $n$ arguments \textcolor{gray}{(we drop the $n$ and write $\Phi_i$ when the arity is clear or doesn't matter)}
+    \item two computable functions $\Phi_j$ and $\Phi_i$ are \emph{equivalent}, written $\Phi_j \simeq \Phi_i$, if for all $x \in \N$:
+    $$
+    \text{either } \bigl(\Phi_j(x){\downarrow} \land \Phi_i(x){\downarrow} \land \Phi_j(x) = \Phi_i(x)\bigr) \quad \text{or} \quad \bigl(\Phi_j(x){\uparrow} \land \Phi_i(x){\uparrow}\bigr)
+    $$
+    \subitem \textcolor{gray}{(same input-output behavior everywhere)}
+    \item $\Phi_k :\simeq f$ means that the $k$-th computable function in the enumeration is $f$ \textcolor{gray}{(i.e., $k$ is an index for $f$)}
+\end{itemize}
+\end{gframe}
+
+\begin{defframe}{Acceptable enumeration}{}
+Let $x \mapsto \Psi_x$ be a (standard, effective) enumeration of Turing machines \textcolor{gray}{(e.g.\ by coding TM description strings as numbers)}. 
+
+An enumeration $x \mapsto \Phi_x$ of all computable functions is \emph{acceptable} if there exist two \textit{total computable} functions $f$ and $g$ such that for all $e \in \N$:
+\begin{itemize}
+    \item $\Psi_e \simeq \Phi_{f(e)}$, and
+    \item $\Phi_e \simeq \Psi_{g(e)}$.
+\end{itemize}
+\begin{gframe}{}
+essentially, $f$ ($\Psi \to \Phi$) and $g$ ($\Phi \to \Psi$) are translators between the two enumerations
+
+they are:
+\begin{itemize}
+    \item total: neither is allowed to crash or loop on any valid index $e$
+    \item computable: translation must be done by a real algorithm     
+\item and they use \textbf{equivalence} ($\simeq$), not equality ($=$) !
+\end{itemize}
+\end{gframe}
+\end{defframe}
+
+\section{Computable and non-computable functions}
+
+Before seeing non-computable functions, let's look at three examples of \emph{computable} functions: one standard ("effective") and two sneakier ones where we know an algorithm \emph{exists} even though we don't know \emph{which} one it is.
+
+\begin{gframe}{effectively computable function}
+Consider
+$$
+f(x) =
+\begin{cases}
+\Phi_x(x) & \text{if } \Phi_x(x){\downarrow} \\
+{\uparrow} & \text{otherwise.}
+\end{cases}
+$$
+Informal algorithm on input $x$:
+\begin{enumerate}
+    \item find the Turing machine $T_x$ with index $x$
+    \item run $T_x$ on input $x$
+    \item if and when it halts and gives an output, return that output
+\end{enumerate}
+By the Church--Turing thesis, $f$ is computable.
+
+\textcolor{gray}{(remember: we do NOT need to detect infinite loops! If $T_x(x)$ runs forever, our simulator runs forever too, so $f(x){\uparrow}$)}
+\end{gframe}
+
+From Definition \ref{def:algo}, we had that a function is computable if \textbf{there exists} an algorithm that computes it. It does \emph{not} require \emph{us} to actually know which algorithm that is! \textcolor{gray}{(either a statement is true or it is false, even if we don't know which one it is (yet))}
+
+\begin{gframe}{computable but not effectively}
+Consider
+$$
+\ell(x) =
+\begin{cases}
+1 & \text{if } \mathcal{P} = \mathcal{NP} \\
+0 & \text{otherwise.}
+\end{cases}
+$$
+Whether $\mathcal{P} = \mathcal{NP}$ is the most famous open problem in theoretical computer science.
+
+But we can reason by cases:
+\begin{itemize}
+    \item \textit{case 1 ($\mathcal{P} = \mathcal{NP}$):} then $\ell(x) = 1$ for all $x \in \N$; the constant-$1$ function is clearly computable.
+    \item \textit{case 2 ($\mathcal{P} \neq \mathcal{NP}$):} then $\ell(x) = 0$ for all $x \in \N$; the constant-$0$ function is clearly computable.
+\end{itemize}
+Since (only) one of the two cases holds, there exists an algorithm computing $\ell$; so $\ell$ is computable, even though we don't know which of the two algorithms actually computes it.
+\end{gframe}
+
+\begin{gframe}{computable but not effectively pt.2}
+Consider
+$$
+h(x) =
+\begin{cases}
+1 & \text{if there is a sequence of at least } x \text{ consecutive } 5\text{s in the decimal expansion of } \pi \\
+0 & \text{otherwise.}
+\end{cases}
+$$
+Recall that $\pi = 3.141592653589\dots$ is irrational, so its digits go on forever without repeating. 
+
+Let $I$ be the set of all lengths of runs of consecutive $5$s occurring in $\pi$ \textcolor{gray}{(clearly $I \neq \emptyset$ since $5$ appears in $\pi$, so $1 \in I$)}. 
+
+We have two options:
+\begin{itemize}
+\item \textit{case (a) ($I$ is infinite):} arbitrarily long runs of $5$s occur in $\pi$; then for every $x \in \N$, there is a run of length $\ge x$, so $h(x) = 1$ for all $x$. This is the constant-$1$ function, clearly computable.
+    \item \textit{case (b) ($I$ is finite):} there is a maximum run length $k := \max\set{y}[y \in I]$; then
+    $$
+    h(x) =
+    \begin{cases}
+    1 & \text{if } x \le k \\
+    0 & \text{if } x > k.
+    \end{cases}
+    $$
+    For any fixed number $k$, an algorithm that compares the input $x$ against the hardcoded constant $k$ computes $h$.
+\end{itemize}
+Either way, an algorithm computing $h$ exists, it is one among \emph{infinitely many} algorithms ($A_\infty$ returning constant $1$, and $A_k$ checking $x \le k$ for each $k \in \N$). So $h$ is computable, even though we don't know which algorithm computes it.
+
+\textcolor{gray}{(naive search fails: running through digits of $\pi$ looking for $x$ consecutive $5$s returns $1$ when found, but loops forever if no such run exists, instead of returning $0$; this trick works because, by hardcoding $k$, we never have to search $\pi$)}
+\end{gframe}
+
+\begin{cframe}{ColorLemma}{spotting computable-but-not-effectively cases}
+\medskip
+\noindent typical problem shapes:
+\begin{itemize}
+    \item \textbf{input-independent (open) problem:} the unknown condition doesn't depend on $x$ at all
+    \subitem $\implies$ split into 2 cases (true / false); in each case the function collapses to a simple computable function \textcolor{gray}{(e.g.\ constant $0$/$1$, or $f(x) = x^2$ vs.\ $2x + 1$)}.
+
+\item \textbf{monotone threshold over a \emph{fixed} infinite object:} the condition compares $x$ against one fixed object like $\pi$, $e$, or the primes using ``at least $x$'' or ``at most $x$''. 
+
+    The output sequence $f(0), f(1), f(2), \dots$ can then switch value \textit{at most once}:
+    \begin{itemize}
+        \item \textit{downward-closed (``at least $x$'') --- truth propagates down:}
+        \subitem if $f(x) = 1$, then automatically $f(x') = 1$ for every $x' < x$ \textcolor{gray}{(e.g. if $\pi$ has a run of $7$ consecutive $5$s, that same run contains runs of $6, 5, \dots, 1, 0$ consecutive $5$s)}
+        \subitem visually, the outputs $f(0), f(1), f(2), \dots$ can only look like $1, 1, \dots, 1, 0, 0, \dots$ \textcolor{gray}{(once it drops to $0$, it can never go back up to $1$)}
+        \subitem so the set $S = \set{x \in \N}[f(x) = 1]$ can only be:
+        \begin{itemize}
+            \item $\emptyset$ \textcolor{gray}{(never true: $0, 0, 0, \dots$ - constant-$0$ algorithm)}
+            \item $\N$ \textcolor{gray}{(always true: $1, 1, 1, \dots$ - constant-$1$ algorithm)}
+            \item $\set{0, 1, \dots, k}$ for some last $1$ at $k$ \textcolor{gray}{(algorithm: return $1$ if $x \le k$, else $0$)}
+        \end{itemize}
+
+        \item \textit{upward-closed (``at most $x$'') --- truth propagates \emph{up} to larger numbers:}
+        \subitem if $f(x) = 1$, then automatically $f(x') = 1$ for every $x' > x$ \textcolor{gray}{(e.g.\ if there are at most $7$ twin prime pairs in total, then there are automatically at most $8, 9, 10, \dots$ as well)}
+        \subitem the outputs $f(0), f(1), f(2), \dots$ can only look like $0, 0, \dots, 0, 1, 1, \dots$ \textcolor{gray}{(once it hits $1$, it stays $1$ forever)}
+        \subitem so the set $S = \set{x \in \N}[f(x) = 1]$ can only be:
+        \begin{itemize}
+            \item $\emptyset$ \textcolor{gray}{(never true, e.g.\ infinitely many twin primes: $0, 0, 0, \dots$ - constant-$0$ algorithm)}
+            \item $\N$ \textcolor{gray}{(always true: $1, 1, 1, \dots$ - constant-$1$ algorithm)}
+            \item $\set{x \in \N}[x \ge k]$ for some first $1$ at $k$ \textcolor{gray}{(algorithm: return $1$ if $x \ge k$, else $0$)}
+        \end{itemize}
+    \end{itemize}
+    \subitem $\implies$ \textbf{every case} is computable just by hardcoding $k$ \textcolor{gray}{(or returning constant $0$/$1$)}, so we never have to actually search the infinite object! \textcolor{gray}{(``exactly $x$'' is neither upward- nor downward-closed, because $f$ can flip between $0$ and $1$ arbitrarily often with no single cut-off $k$ !! so it is not computable)}
+   \item \textbf{finite or cofinite set of exceptions:} if a case guarantees that $f(x) = 1$ only for finitely many inputs (or fails on only finitely many), we can hardcode that finite list into an \texttt{if-else} lookup table.
+\end{itemize}
+\end{cframe}
+
+\subsection{The Halting Problem}
+
+The \emph{Halting Problem} asks whether we can decide, given a description of an arbitrary program and an input, if that program will eventually finish running (halt) or loop forever.
+
+\begin{gframe}{intuition (the spiteful program)}
+Suppose someone hands you a magic checker program $g(x)$ that inspects any program $\#x$ and reliably predicts whether $\Phi_x(x)$ halts ($1$) or loops forever ($0$).
+
+To break it, you write a deliberately contrary (\emph{spiteful} (actual term used in some literature)) program $\Psi$:
+\begin{enumerate}
+    \item take a program number $x$ as input
+    \item ask the magic checker: \emph{``does program $\#x$ halt when fed its own code $x$?''}
+    \item \textbf{do the exact opposite:}
+    \begin{itemize}
+        \item if $g(x) = 0$ (\emph{``it loops forever''}) $\implies$ immediately halt and return $1$
+        \item if $g(x) = 1$ (\emph{``it halts''}) $\implies$ deliberately enter an infinite loop
+    \end{itemize}
+\end{enumerate}
+
+Since $\Psi$ is a completely normal program (assuming $g$ is computable), it lives in our enumeration with some index $x_0$ ($\Phi_{x_0} :\simeq \Psi$). 
+
+Now, you give \textit{$\Psi$ its own code $x_0$}. 
+
+Whatever the checker predicts about $\Psi(x_0)$, $\Psi$ reads and does the opposite (so the checker has to be be wrong).
+
+\medskip
+(essentially Cantor's diagonalisation again:
+
+if we consider the infinite grid of all programs $\Phi_0, \Phi_1, \Phi_2, \dots$ run on all inputs $0, 1, 2, \dots$:
+\begin{center}
+\begin{tabular}{c|cccc}
+ & $0$ & $1$ & $2$ & $\cdots$ \\
+\hline
+$\Phi_0$ & \textbf{HALTS} & LOOPS & HALTS & $\cdots$ \\
+$\Phi_1$ & LOOPS & \textbf{LOOPS} & LOOPS & $\cdots$ \\
+$\Phi_2$ & HALTS & LOOPS & \textbf{HALTS} & $\cdots$ \\
+$\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ & $\ddots$
+\end{tabular}
+\end{center}
+$g(x)$ reads the bold diagonal entry $(x, x)$, and $\Psi(x)$ flips it (HALTS $\to {\uparrow}$, LOOPS $\to 1$). So $\Psi$ disagrees with every row $\Phi_x$ on input $x$, but yet $\Psi$ itself has to sit at some row $\Phi_{x_0}$, which ends up disagreeing with itself at cell $(x_0, x_0)$)
+
+\textcolor{gray}{(simulating $\Phi_x(x)$ directly \emph{is} computable because when $\Phi_x(x)$ loops forever, our simulator is allowed to loop forever too; the Halting Problem is impossible because $g$ is forced to be total)}
+\end{gframe}
+
+\begin{thmframe}{Non-computability of the self-halting function}{}
+The (total) function
+$$
+g(x) =
+\begin{cases}
+1 & \text{if } \Phi_x(x){\downarrow} \\
+0 & \text{if } \Phi_x(x){\uparrow}
+\end{cases}
+$$
+is not computable.
+\end{thmframe}
+
+\begin{proofframe}
+Assume for contradiction that $g$ is computable. Then the function
+$$
+\Psi(x) =
+\begin{cases}
+1 & \text{if } g(x) = 0 \\
+{\uparrow} & \text{if } g(x) = 1
+\end{cases}
+$$
+is also computable by the Church--Turing thesis, via the informal algorithm:
+\begin{enumerate}
+    \item on input $x$, compute $g(x)$ \textcolor{gray}{(always terminates with $0$ or $1$, since $g$ is total computable)}
+    \item if $g(x) = 0$, output $1$ and halt
+    \item if $g(x) = 1$, enter an infinite loop \textcolor{gray}{(e.g.\ \texttt{while true do skip})}, so the computation diverges
+\end{enumerate}
+
+Since $\Psi$ is computable, it appears in our enumeration at some index $x_0 \in \N$, i.e.\ $\Phi_{x_0} :\simeq \Psi$. Now evaluate $\Phi_{x_0}$ on input $x_0$ \textcolor{gray}{(diagonalisation)}:
+\begin{itemize}
+    \item $\Phi_{x_0}(x_0) = 1$ (so $\Phi_{x_0}(x_0){\downarrow}$) $\iff g(x_0) = 0 \iff \Phi_{x_0}(x_0){\uparrow}$
+    \item $\Phi_{x_0}(x_0){\uparrow} \iff g(x_0) = 1 \iff \Phi_{x_0}(x_0){\downarrow}$
+\end{itemize}
+Either way we reach a contradiction \textcolor{gray}{(if $\Phi_{x_0}(x_0)$ halts, it must diverge; if it diverges, it must halt with $1$)}. Since the only assumption was that $g$ is computable, $g$ is not computable.
+\end{proofframe}
+
+\begin{thmframe}{Undecidability of the Halting Problem}{}
+The function
+$$
+\mathrm{Halt}(x, y) =
+\begin{cases}
+1 & \text{if } \Phi_x(y){\downarrow} \\
+0 & \text{if } \Phi_x(y){\uparrow}
+\end{cases}
+$$
+is not computable.
+\end{thmframe}
+
+\begin{proofframe}
+Assume for contradiction that $\mathrm{Halt}$ is computable. Then we can compute the self-halting function $g(x) = \mathrm{Halt}(x, x)$ simply by feeding $(x, x)$ to the algorithm for $\mathrm{Halt}$ and returning its output \textcolor{gray}{(Church--Turing thesis)}. This contradicts the non-computability of $g$ proved above. Hence $\mathrm{Halt}$ is not computable.
+\end{proofframe}
+
+
+\subsection{Enumeration Theorem}
+
+The Enumeration Theorem says that our enumeration $\Phi_0, \Phi_1, \Phi_2, \dots$ contains a \emph{universal function} (the abstraction of a universal Turing machine (a single machine that can simulate any other machine)).
+
+\begin{thmframe}{Enumeration Theorem (Universal Function)}{}
+In the acceptable enumeration of computable functions, there exists an index $z \in \N$ such that for all $x, y \in \N$:
+$$
+\Phi_z(x, y) =
+\begin{cases}
+\Phi_x(y) & \text{if } \Phi_x(y){\downarrow} \\
+{\uparrow} & \text{if } \Phi_x(y){\uparrow}
+\end{cases}
+$$
+i.e.\ the binary universal function $(x, y) \mapsto \Phi_x(y)$ is computable.
+\end{thmframe}
+
+\begin{proofframe}
+Consider the following informal algorithm computing $\Phi_z$ on input $(x, y)$:
+\begin{enumerate}
+    \item find the Turing machine $T_x$ corresponding to index $x$ 
+    \item simulate running $T_x$ on input $y$
+    \item if and when $T_x$ terminates and returns an output, return that same output
+\end{enumerate}
+By the Church--Turing thesis, this binary function is computable, so it has some index $z \in \N$ in our enumeration.
+\end{proofframe}
+
+\subsection{Non-computability of Totality}
+
+Recall that a function is \emph{total} if it converges (returns an output) on every input $x \in \N$.
+
+\begin{thmframe}{Non-computability of Totality}{}
+The function
+$$
+g(x) =
+\begin{cases}
+1 & \text{if } \Phi_x \text{ is total} \\
+0 & \text{otherwise}
+\end{cases}
+$$
+is not computable.
+\end{thmframe}
+
+\begin{proofframe}
+Assume for contradiction that $g$ is computable. Define
+$$
+f(x) =
+\begin{cases}
+\Phi_x(x) + 1 & \text{if } g(x) = 1 \\
+0 & \text{if } g(x) = 0.
+\end{cases}
+$$
+First, $f$ is computable by the Church--Turing thesis, via the informal algorithm on input $x$:
+\begin{enumerate}
+    \item compute $g(x)$ \textcolor{gray}{(terminates with $0$ or $1$, since $g$ is assumed total computable)}
+    \item if $g(x) = 0$, immediately return $0$
+    \item if $g(x) = 1$, then we \emph{know} $\Phi_x$ is total, so $\Phi_x(x){\downarrow}$ is guaranteed to halt! Run $\Phi_x(x)$ \textcolor{gray}{(using the universal function from the Enumeration Theorem)} and return $\Phi_x(x) + 1$
+\end{enumerate}
+
+Since $f$ is computable, there exists an index $x_0 \in \N$ for $f$, i.e.\ $\Phi_{x_0} :\simeq f$.
+
+Moreover, $f$ is total: for every $x \in \N$, either $g(x) = 0$ (so $f$ halts and returns $0$) or $g(x) = 1$ (so $\Phi_x$ is total, $\Phi_x(x)$ halts, and $f$ halts and returns $\Phi_x(x) + 1$).
+
+Therefore $\Phi_{x_0}$ is total, which forces $g(x_0) = 1$. Plugging $x_0$ into the definition of $f$ yields
+$$
+f(x_0) = \Phi_{x_0}(x_0) = \Phi_{x_0}(x_0) + 1,
+$$
+which is absurd! Since the only assumption made was that $g$ is computable, $g$ cannot be computable.
+
+
+\textcolor{gray}{($g$ skips any program that might loop forever, so we build a total computable function $f$ that runs every total program on itself and adds $+1$ (basically cantor); when we feed $f$ its own index $x_0$, since $f$ is total, it enters the $+1$ branch and has to disagree with itself: $\Phi_{x_0}(x_0) = \Phi_{x_0}(x_0) + 1$)}
+\end{proofframe}
+
+
+\subsection{Padding Lemma}
+\begin{thmframe}{Padding Lemma}{}
+Each partial computable (partial recursive) function has infinitely many indices.
+\end{thmframe}
+
+\begin{proofframe}
+    (proof idea): if our TM has $n$ states $q_{0}, \dots q_{n}$, we can just add "idle" states arbitrarily
+\end{proofframe}
 
 \end{document}
